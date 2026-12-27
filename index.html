@@ -246,7 +246,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
     import {
       getFirestore, doc, setDoc, getDoc, getDocs, addDoc, updateDoc,
-      collection, query, where, orderBy, onSnapshot, arrayUnion, arrayRemove
+      collection, query, where, onSnapshot, arrayUnion, arrayRemove
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -271,8 +271,10 @@
     let currentUser = null;
     let myProfile = { uid: "", nama: "", email: "", avatar_url: null };
     let activePeer = null;
-    let unsubInbox = null;
-    let unsubRoom = null;
+    let unsubSent = null;
+    let unsubRecv = null;
+    let roomSentMsgs = [];
+    let roomRecvMsgs = [];
     let unreadBySender = {};
     let openComments = {};
 
@@ -284,6 +286,11 @@
 
     function esc(s) {
       return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function renderAvatarSmall(url, name) {
+      if (url) return `<img class="avatar-sm" src="${esc(url)}" loading="lazy" />`;
+      return `<div class="avatar-sm">${esc((name || "U")[0].toUpperCase())}</div>`;
     }
 
     function setAuthMode(mode) {
@@ -423,98 +430,125 @@
       }
     };
 
+    async function getUsersMap() {
+      const snap = await getDocs(collection(db, "users"));
+      const map = {};
+      snap.forEach(d => {
+        const data = d.data();
+        map[data.uid || d.id] = data;
+      });
+      return map;
+    }
+
     async function loadFeed() {
       const box = document.getElementById("feedList");
-      const snap = await getDocs(query(collection(db, "posts"), orderBy("created_at", "desc")));
-      const posts = snap.docs
-        .map(d => ({ id: d.id, ...d.data() }))
-        .filter(p => !p.is_private || p.author_id === currentUser.uid);
+      try {
+        const [snap, usersMap] = await Promise.all([
+          getDocs(collection(db, "posts")),
+          getUsersMap()
+        ]);
+        const posts = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(p => p.is_private !== true || p.author_id === currentUser.uid)
+          .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
 
-      if (!posts.length) {
-        box.innerHTML = `<p style="text-align:center;color:var(--muted);margin-top:30px;">Belum ada postingan.</p>`;
-        return;
-      }
+        if (!posts.length) {
+          box.innerHTML = `<p style="text-align:center;color:var(--muted);margin-top:30px;">Belum ada postingan.</p>`;
+          return;
+        }
 
-      box.innerHTML = "";
-      for (const p of posts) {
-        const isOwner = p.author_id === currentUser.uid;
-        const canDownload = isOwner || p.allow_download !== false;
-        const likes = Array.isArray(p.likes) ? p.likes : [];
-        const isLiked = likes.includes(currentUser.uid);
-        const cSnap = await getDocs(query(collection(db, "posts", p.id, "comments"), orderBy("created_at", "asc")));
-        const comments = cSnap.docs.map(d => d.data());
+        box.innerHTML = "";
+        for (const p of posts) {
+          const author = usersMap[p.author_id] || {};
+          const authorName = author.nama || p.author_name || p.author_email || "Pengguna";
+          const authorAvatar = author.avatar_url || p.avatar_url || null;
+          const isOwner = p.author_id === currentUser.uid;
+          const canDownload = isOwner || p.allow_download !== false;
+          const likes = Array.isArray(p.likes) ? p.likes : [];
+          const isLiked = likes.includes(currentUser.uid);
 
-        const card = document.createElement("div");
-        card.className = "post-card";
-        const protectAttr = canDownload ? "" : `oncontextmenu="return false;" draggable="false" controlsList="nodownload"`;
-        const mediaTag = p.media_type === "video"
-          ? `<video class="post-media ${canDownload ? "" : "no-save"}" ${protectAttr} src="${p.media_url}" controls playsinline></video>`
-          : `<img class="post-media ${canDownload ? "" : "no-save"}" ${protectAttr} src="${p.media_url}" loading="lazy" />`;
+          let comments = [];
+          try {
+            const cSnap = await getDocs(collection(db, "posts", p.id, "comments"));
+            comments = cSnap.docs.map(d => d.data());
+          } catch (_) {
+            comments = [];
+          }
 
-        card.innerHTML = `
-          <div class="post-head">
-            <div class="avatar-sm">${esc((p.author_name || "U")[0].toUpperCase())}</div>
-            <div>
-              <div style="font-weight:700;font-size:0.9rem;">
-                ${esc(p.author_name)}
-                ${p.is_private ? `<span class="badge badge-priv">🔒 Privat</span>` : ""}
-              </div>
-              <div class="post-time">${new Date(p.created_at).toLocaleString("id-ID")}</div>
-            </div>
-          </div>
-          ${mediaTag}
-          <div class="post-body">${esc(p.caption || "")}</div>
-          <div class="post-actions">
-            <div class="action-left">
-              <button class="btn-act ${isLiked ? "liked" : ""}" data-like="${p.id}">❤ ${likes.length}</button>
-              <button class="btn-act" data-ctoggle="${p.id}">💬 ${comments.length}</button>
-              ${!canDownload ? `<span class="badge badge-nodl">🚫 Unduh dinonaktifkan</span>` : ""}
-            </div>
-            ${canDownload ? `<button class="btn-dl" data-dl="${p.media_url}" data-fn="post_${p.id}">⬇ Unduh</button>` : ""}
-          </div>
-          <div class="comment-box ${openComments[p.id] ? "active" : ""}">
-            <div class="comment-list">
-              ${comments.length ? comments.map(c => `
-                <div class="comment-item">
-                  <div><strong>${esc(c.nama)}</strong>: ${esc(c.teks)}</div>
-                  <div class="comment-meta">${new Date(c.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}</div>
+          const card = document.createElement("div");
+          card.className = "post-card";
+          const protectAttr = canDownload ? "" : `oncontextmenu="return false;" draggable="false" controlsList="nodownload"`;
+          const mediaTag = p.media_type === "video"
+            ? `<video class="post-media ${canDownload ? "" : "no-save"}" ${protectAttr} src="${p.media_url}" controls playsinline></video>`
+            : `<img class="post-media ${canDownload ? "" : "no-save"}" ${protectAttr} src="${p.media_url}" loading="lazy" />`;
+
+          card.innerHTML = `
+            <div class="post-head">
+              ${renderAvatarSmall(authorAvatar, authorName)}
+              <div>
+                <div style="font-weight:700;font-size:0.9rem;">
+                  ${esc(authorName)}
+                  ${p.is_private ? `<span class="badge badge-priv">🔒 Privat</span>` : ""}
                 </div>
-              `).join("") : `<div class="comment-meta">Belum ada komentar.</div>`}
+                <div class="post-time">${p.created_at ? new Date(p.created_at).toLocaleString("id-ID") : ""}</div>
+              </div>
             </div>
-            <form class="comment-form" data-cform="${p.id}">
-              <input type="text" placeholder="Tulis komentar..." required />
-              <button class="btn-mini" type="submit">Kirim</button>
-            </form>
-          </div>
-        `;
+            ${mediaTag}
+            <div class="post-body">${esc(p.caption || "")}</div>
+            <div class="post-actions">
+              <div class="action-left">
+                <button class="btn-act ${isLiked ? "liked" : ""}" data-like="${p.id}">❤ ${likes.length}</button>
+                <button class="btn-act" data-ctoggle="${p.id}">💬 ${comments.length}</button>
+                ${!canDownload ? `<span class="badge badge-nodl">🚫 Unduh dinonaktifkan</span>` : ""}
+              </div>
+              ${canDownload ? `<button class="btn-dl" data-dl="${p.media_url}" data-fn="post_${p.id}">⬇ Unduh</button>` : ""}
+            </div>
+            <div class="comment-box ${openComments[p.id] ? "active" : ""}">
+              <div class="comment-list">
+                ${comments.length ? comments.map(c => `
+                  <div class="comment-item">
+                    <div><strong>${esc(usersMap[c.author_id]?.nama || c.nama || "User")}</strong>: ${esc(c.teks)}</div>
+                    <div class="comment-meta">${c.created_at ? new Date(c.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : ""}</div>
+                  </div>
+                `).join("") : `<div class="comment-meta">Belum ada komentar.</div>`}
+              </div>
+              <form class="comment-form" data-cform="${p.id}">
+                <input type="text" placeholder="Tulis komentar..." required />
+                <button class="btn-mini" type="submit">Kirim</button>
+              </form>
+            </div>
+          `;
 
-        card.querySelector(`[data-like="${p.id}"]`).onclick = async () => {
-          const ref = doc(db, "posts", p.id);
-          await updateDoc(ref, { likes: isLiked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid) });
-          loadFeed();
-        };
-        card.querySelector(`[data-ctoggle="${p.id}"]`).onclick = () => {
-          openComments[p.id] = !openComments[p.id];
-          loadFeed();
-        };
-        const dlBtn = card.querySelector(`[data-dl]`);
-        if (dlBtn) dlBtn.onclick = () => downloadMedia(dlBtn.dataset.dl, dlBtn.dataset.fn);
-        card.querySelector(`[data-cform="${p.id}"]`).onsubmit = async (ev) => {
-          ev.preventDefault();
-          const inp = ev.target.querySelector("input");
-          const teks = inp.value.trim();
-          if (!teks) return;
-          await addDoc(collection(db, "posts", p.id, "comments"), {
-            author_id: currentUser.uid,
-            nama: myProfile.nama,
-            teks,
-            created_at: new Date().toISOString()
-          });
-          openComments[p.id] = true;
-          loadFeed();
-        };
-
-        box.appendChild(card);
+          card.querySelector(`[data-like="${p.id}"]`).onclick = async () => {
+            await updateDoc(doc(db, "posts", p.id), {
+              likes: isLiked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+            });
+            loadFeed();
+          };
+          card.querySelector(`[data-ctoggle="${p.id}"]`).onclick = () => {
+            openComments[p.id] = !openComments[p.id];
+            loadFeed();
+          };
+          const dlBtn = card.querySelector(`[data-dl]`);
+          if (dlBtn) dlBtn.onclick = () => downloadMedia(dlBtn.dataset.dl, dlBtn.dataset.fn);
+          card.querySelector(`[data-cform="${p.id}"]`).onsubmit = async (ev) => {
+            ev.preventDefault();
+            const inp = ev.target.querySelector("input");
+            const teks = inp.value.trim();
+            if (!teks) return;
+            await addDoc(collection(db, "posts", p.id, "comments"), {
+              author_id: currentUser.uid,
+              nama: myProfile.nama,
+              teks,
+              created_at: new Date().toISOString()
+            });
+            openComments[p.id] = true;
+            loadFeed();
+          };
+          box.appendChild(card);
+        }
+      } catch (err) {
+        box.innerHTML = `<p style="text-align:center;color:#f87171;margin-top:30px;">Gagal memuat: ${esc(err.message)}</p>`;
       }
     }
 
@@ -572,7 +606,7 @@
         const item = document.createElement("div");
         item.className = "user-item";
         item.innerHTML = `
-          <div class="avatar-sm">${esc((u.nama || "U")[0].toUpperCase())}</div>
+          ${renderAvatarSmall(u.avatar_url, u.nama || u.email)}
           <div style="min-width:0;">
             <div style="font-weight:700;">${esc(u.nama || u.email)}</div>
             <div class="meta">${esc(u.uid)}</div>
@@ -600,25 +634,34 @@
     }
 
     function subscribeInbox() {
-      if (unsubInbox) unsubInbox();
+      if (unsubRecv) unsubRecv();
       const q = query(collection(db, "messages"), where("receiver_id", "==", currentUser.uid));
-      unsubInbox = onSnapshot(q, snap => {
+      unsubRecv = onSnapshot(q, snap => {
         const seenMap = JSON.parse(localStorage.getItem("fb_seen_" + currentUser.uid) || "{}");
         const counts = {};
+        const list = [];
         snap.forEach(docSnap => {
-          const m = docSnap.data();
+          const m = { id: docSnap.id, ...docSnap.data() };
+          list.push(m);
           if (activePeer && activePeer.uid === m.sender_id) return;
           const seenAt = seenMap[m.sender_id] || "1970-01-01T00:00:00.000Z";
-          if (m.created_at > seenAt) counts[m.sender_id] = (counts[m.sender_id] || 0) + 1;
+          if ((m.created_at || "") > seenAt) counts[m.sender_id] = (counts[m.sender_id] || 0) + 1;
         });
         unreadBySender = counts;
         updateNavBadge();
-        if (document.getElementById("tabChat").classList.contains("active") && !activePeer) searchUsers();
+        if (activePeer) {
+          roomRecvMsgs = list.filter(m => m.sender_id === activePeer.uid);
+          renderRoomMessages();
+        } else if (document.getElementById("tabChat").classList.contains("active")) {
+          searchUsers();
+        }
       });
     }
 
     function openChatRoom(peer) {
       activePeer = peer;
+      roomSentMsgs = [];
+      roomRecvMsgs = [];
       document.getElementById("chatSearchView").style.display = "none";
       document.getElementById("chatRoomView").classList.add("active");
       document.getElementById("peerName").textContent = peer.nama || peer.email;
@@ -629,7 +672,7 @@
 
     function closeChatRoom() {
       activePeer = null;
-      if (unsubRoom) { unsubRoom(); unsubRoom = null; }
+      if (unsubSent) { unsubSent(); unsubSent = null; }
       document.getElementById("chatRoomView").classList.remove("active");
       document.getElementById("chatSearchView").style.display = "block";
       document.getElementById("chatFileNote").textContent = "";
@@ -642,24 +685,42 @@
     }
 
     function subscribeRoom(peerUid) {
-      if (unsubRoom) unsubRoom();
-      const pairId = getPairId(currentUser.uid, peerUid);
-      const q = query(collection(db, "messages"), where("pair_id", "==", pairId), orderBy("created_at", "asc"));
-      unsubRoom = onSnapshot(q, snap => {
-        const box = document.getElementById("chatMsgs");
-        box.innerHTML = "";
-        snap.forEach(docSnap => {
-          const m = docSnap.data();
-          const isMe = m.sender_id === currentUser.uid;
-          const div = document.createElement("div");
-          div.className = "bubble " + (isMe ? "me" : "other");
-          const jam = new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-          div.innerHTML = `${m.media_url ? `<img src="${m.media_url}" loading="lazy" />` : ""}${m.pesan ? `<div>${esc(m.pesan)}</div>` : ""}<div class="tm">${jam}</div>`;
-          box.appendChild(div);
-        });
-        box.scrollTop = box.scrollHeight;
-        if (activePeer) markPeerSeen(activePeer.uid);
+      if (unsubSent) unsubSent();
+      const qSent = query(collection(db, "messages"), where("sender_id", "==", currentUser.uid));
+      unsubSent = onSnapshot(qSent, snap => {
+        roomSentMsgs = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(m => m.receiver_id === peerUid);
+        renderRoomMessages();
       });
+
+      getDocs(query(collection(db, "messages"), where("receiver_id", "==", currentUser.uid))).then(snap => {
+        roomRecvMsgs = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(m => m.sender_id === peerUid);
+        renderRoomMessages();
+      });
+    }
+
+    function renderRoomMessages() {
+      if (!activePeer) return;
+      const map = new Map();
+      [...roomSentMsgs, ...roomRecvMsgs].forEach(m => map.set(m.id, m));
+      const msgs = Array.from(map.values())
+        .sort((a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")));
+
+      const box = document.getElementById("chatMsgs");
+      box.innerHTML = "";
+      msgs.forEach(m => {
+        const isMe = m.sender_id === currentUser.uid;
+        const div = document.createElement("div");
+        div.className = "bubble " + (isMe ? "me" : "other");
+        const jam = m.created_at ? new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "";
+        div.innerHTML = `${m.media_url ? `<img src="${m.media_url}" loading="lazy" />` : ""}${m.pesan ? `<div>${esc(m.pesan)}</div>` : ""}<div class="tm">${jam}</div>`;
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+      markPeerSeen(activePeer.uid);
     }
 
     document.getElementById("chatFile").onchange = () => {
@@ -681,7 +742,7 @@
       try {
         let media_url = null;
         if (file) media_url = await uploadToSupabase("chat", file);
-        await addDoc(collection(db, "messages"), {
+        const docRef = await addDoc(collection(db, "messages"), {
           pair_id: getPairId(currentUser.uid, activePeer.uid),
           sender_id: currentUser.uid,
           receiver_id: activePeer.uid,
@@ -691,6 +752,18 @@
           media_url,
           created_at: new Date().toISOString()
         });
+        roomSentMsgs = [
+          ...roomSentMsgs.filter(m => m.id !== docRef.id),
+          {
+            id: docRef.id,
+            sender_id: currentUser.uid,
+            receiver_id: activePeer.uid,
+            pesan,
+            media_url,
+            created_at: new Date().toISOString()
+          }
+        ];
+        renderRoomMessages();
         input.value = "";
         fileInput.value = "";
         document.getElementById("chatFileNote").textContent = "";
@@ -719,7 +792,13 @@
       try {
         let avatar_url = myProfile.avatar_url;
         if (file) avatar_url = await uploadToSupabase("avatars", file);
-        await updateDoc(doc(db, "users", currentUser.uid), { nama, avatar_url });
+        await setDoc(doc(db, "users", currentUser.uid), {
+          uid: currentUser.uid,
+          email: currentUser.email,
+          nama,
+          avatar_url,
+          updated_at: new Date().toISOString()
+        }, { merge: true });
         myProfile.nama = nama;
         myProfile.avatar_url = avatar_url;
         renderProfileUI();
@@ -730,8 +809,8 @@
     };
 
     document.getElementById("btnLogout").onclick = async () => {
-      if (unsubInbox) unsubInbox();
-      if (unsubRoom) unsubRoom();
+      if (unsubSent) unsubSent();
+      if (unsubRecv) unsubRecv();
       await signOut(auth);
     };
 
