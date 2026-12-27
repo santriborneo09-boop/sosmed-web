@@ -14,13 +14,19 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100dvh; display: flex; justify-content: center; }
 
-    .screen { width: 100%; max-width: 480px; min-height: 100dvh; display: flex; flex-direction: column; position: relative; background: var(--bg); border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+    .auth-wrap { width: 100%; max-width: 420px; padding: 24px 16px; display: flex; align-items: center; min-height: 100dvh; }
+    .auth-card { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .auth-tabs button { flex: 1; padding: 9px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-weight: 700; cursor: pointer; }
+    .auth-tabs button.active { background: var(--accent); color: #0b1120; border-color: var(--accent); }
+
+    .screen { width: 100%; max-width: 480px; min-height: 100dvh; display: none; flex-direction: column; position: relative; background: var(--bg); border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+    .screen.active { display: flex; }
     .topbar { padding: 14px 16px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
     .topbar h2 { font-size: 1.05rem; }
     .tab-page { display: none; flex: 1; overflow-y: auto; padding: 14px 14px 82px; }
     .tab-page.active { display: block; }
 
-    /* BERANDA */
     .post-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 14px; }
     .post-head { padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
     .avatar-sm { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #0b1120; font-weight: 700; display: flex; align-items: center; justify-content: center; object-fit: cover; flex-shrink: 0; }
@@ -48,7 +54,6 @@
     .comment-form { display: flex; gap: 6px; }
     .comment-form input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.82rem; outline: none; }
 
-    /* MODAL */
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-bg.active { display: flex; }
     .modal { width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
@@ -60,16 +65,16 @@
     }
     .btn { width: 100%; padding: 11px; border: none; border-radius: 10px; background: var(--accent); color: #0b1120; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; margin-top: 8px; }
     .status { font-size: 0.82rem; text-align: center; margin-top: 8px; min-height: 18px; word-break: break-word; }
     .err { color: #f87171; } .ok { color: #4ade80; }
 
-    /* CHAT */
     .id-banner { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .id-code { font-family: monospace; font-size: 0.85rem; color: var(--accent); word-break: break-all; }
+    .id-code { font-family: monospace; font-size: 0.78rem; color: var(--accent); word-break: break-all; }
     .search-row { display: flex; gap: 8px; margin-bottom: 14px; }
     .search-row input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); outline: none; }
     .user-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; cursor: pointer; }
-    .user-item .meta { font-size: 0.76rem; color: var(--muted); font-family: monospace; }
+    .user-item .meta { font-size: 0.72rem; color: var(--muted); font-family: monospace; word-break: break-all; }
     .unread-badge { background: var(--danger); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-left: auto; }
     .chat-room { display: none; flex-direction: column; height: calc(100dvh - 125px); }
     .chat-room.active { display: flex; }
@@ -84,11 +89,9 @@
     .file-pill { background: var(--card); border: 1px solid var(--border); color: var(--accent); padding: 9px 10px; border-radius: 99px; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
     .file-note { font-size: 0.72rem; color: #4ade80; margin-top: 4px; }
 
-    /* PENGATURAN */
     .profile-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; text-align: center; margin-bottom: 14px; }
     .avatar-lg { width: 78px; height: 78px; border-radius: 50%; background: var(--accent); color: #0b1120; font-size: 1.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; object-fit: cover; }
 
-    /* NAV 3 MENU */
     .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: var(--card); border-top: 1px solid var(--border); display: flex; z-index: 20; }
     .bottom-nav button { position: relative; flex: 1; padding: 12px 6px; border: none; background: transparent; color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
     .bottom-nav button.active { color: var(--accent); }
@@ -97,7 +100,34 @@
 </head>
 <body>
 
-  <div class="screen">
+  <div class="auth-wrap" id="authScreen">
+    <div class="auth-card">
+      <h2 style="margin-bottom:4px;">Sosmed Web</h2>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:14px;">Masuk dengan akun terpisah (Putra / Putri).</p>
+      <div class="auth-tabs">
+        <button class="active" id="tabLoginBtn" onclick="setAuthMode('login')">Masuk</button>
+        <button id="tabRegBtn" onclick="setAuthMode('register')">Daftar</button>
+      </div>
+      <form id="authForm">
+        <div class="field" id="regNameField" style="display:none;">
+          <label>Nama Tampilan</label>
+          <input type="text" id="authNama" placeholder="Contoh: Putra" />
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="authEmail" placeholder="nama@email.com" required />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="authPassword" placeholder="Minimal 6 karakter" required />
+        </div>
+        <button class="btn" type="submit" id="btnAuthSubmit">Masuk</button>
+        <div class="status" id="authStatus"></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="screen" id="appScreen">
     <div class="topbar">
       <h2 id="pageTitle">Beranda</h2>
       <button class="btn-mini" id="btnOpenPost" onclick="togglePostModal(true)">+ Posting</button>
@@ -111,13 +141,13 @@
       <div id="chatSearchView">
         <div class="id-banner">
           <div>
-            <div style="font-size:0.72rem;color:var(--muted);">ID Kamu</div>
+            <div style="font-size:0.72rem;color:var(--muted);">ID Akun Kamu</div>
             <div class="id-code" id="myChatId">-</div>
           </div>
           <button class="btn-dl" onclick="copyMyId()">Salin ID</button>
         </div>
         <div class="search-row">
-          <input type="text" id="searchQuery" placeholder="Cari berdasarkan ID (contoh: guest_5mcg5c)..." />
+          <input type="text" id="searchQuery" placeholder="Cari ID akun atau nama..." />
           <button class="btn-mini" onclick="searchUsers()">Cari</button>
         </div>
         <div id="searchResults"></div>
@@ -128,7 +158,7 @@
           <button class="btn-mini" onclick="closeChatRoom()">← Kembali</button>
           <div>
             <div style="font-weight:700;font-size:0.95rem;" id="peerName">-</div>
-            <div style="font-size:0.72rem;color:var(--muted);font-family:monospace;" id="peerKontak">-</div>
+            <div style="font-size:0.72rem;color:var(--muted);font-family:monospace;" id="peerId">-</div>
           </div>
         </div>
         <div class="chat-msgs" id="chatMsgs"></div>
@@ -145,9 +175,10 @@
     <div class="tab-page" id="tabPengaturan">
       <div class="profile-card">
         <img id="myAvatarImg" class="avatar-lg" style="display:none;" />
-        <div id="myAvatarTxt" class="avatar-lg">T</div>
-        <h3 id="myProfileName">Tamu</h3>
-        <p style="font-size:0.82rem;color:var(--muted);margin-top:3px;font-family:monospace;" id="myProfileKontak">-</p>
+        <div id="myAvatarTxt" class="avatar-lg">U</div>
+        <h3 id="myProfileName">-</h3>
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:3px;" id="myProfileEmail">-</p>
+        <p style="font-size:0.74rem;color:var(--accent);margin-top:4px;font-family:monospace;" id="myProfileId">-</p>
       </div>
 
       <div class="profile-card" style="text-align:left;">
@@ -156,14 +187,11 @@
           <input type="text" id="editNama" placeholder="Nama kamu" />
         </div>
         <div class="field">
-          <label>ID Akun (dipakai untuk pencarian Chat)</label>
-          <input type="text" id="editKontak" readonly />
-        </div>
-        <div class="field">
           <label>Foto Profil (opsional)</label>
           <input type="file" id="editAvatar" accept="image/*" />
         </div>
         <button class="btn" onclick="saveProfile()">Simpan Profil</button>
+        <button class="btn btn-danger" onclick="logoutUser()">Keluar Akun</button>
         <div class="status" id="profileStatus"></div>
       </div>
     </div>
@@ -190,13 +218,13 @@
         <div class="field">
           <label>Privasi Postingan</label>
           <select id="postPrivacy">
-            <option value="false">Publik (Semua orang bisa lihat)</option>
-            <option value="true">Privat (Hanya saya)</option>
+            <option value="false">Publik (Semua akun bisa lihat)</option>
+            <option value="true">Privat (Hanya akun saya)</option>
           </select>
         </div>
         <label class="check-row">
           <input type="checkbox" id="postAllowDownload" checked />
-          <span>Izinkan orang lain mengunduh foto/video ini</span>
+          <span>Izinkan akun lain mengunduh foto/video ini</span>
         </label>
         <div style="display:flex;gap:8px;margin-top:10px;">
           <button type="button" class="btn btn-outline" onclick="togglePostModal(false)">Batal</button>
@@ -211,46 +239,24 @@
     const SUPABASE_URL = "https://nzlphbjmpnjebovqkhou.supabase.co";
     const SUPABASE_KEY = "sb_publishable_7xKpMHAgQrGH83AGeFv9ug_bbUMGetC";
     const BUCKET = "sosmed-media";
-    const hasSupabase = SUPABASE_URL.startsWith("http") && !SUPABASE_KEY.startsWith("GANTI_");
-    const db = hasSupabase ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    function createUuid() {
-      if (crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
-      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
-        const r = (Math.random() * 16) | 0;
-        const v = c === "x" ? r : (r & 0x3) | 0x8;
-        return v.toString(16);
-      });
-    }
-
-    function sameId(a, b) {
-      return String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
-    }
-
-    const savedId = (localStorage.getItem("demo_uid") || ("guest_" + Math.random().toString(36).slice(2, 8))).trim();
-    localStorage.setItem("demo_uid", savedId);
-
-    let me = JSON.parse(localStorage.getItem("demo_sosmed_me")) || {
-      id: savedId,
-      nama: "Tamu",
-      kontak: savedId,
-      avatar_url: null
-    };
-    me.kontak = savedId;
-
+    let authMode = "login";
+    let sessionUser = null;
+    let myProfile = { auth_id: null, nama: "", email: "", avatar_url: null };
     let activePeer = null;
     let inboxSub = null;
     let unreadBySender = {};
     let openComments = {};
 
-    function getLocalPosts() { return JSON.parse(localStorage.getItem("demo_posts") || "[]"); }
-    function setLocalPosts(v) { localStorage.setItem("demo_posts", JSON.stringify(v)); }
-    function getLocalMsgs() { return JSON.parse(localStorage.getItem("demo_msgs") || "[]"); }
-    function setLocalMsgs(v) { localStorage.setItem("demo_msgs", JSON.stringify(v)); }
-    function getLikesMap() { return JSON.parse(localStorage.getItem("sosmed_likes_v1") || "{}"); }
-    function setLikesMap(v) { localStorage.setItem("sosmed_likes_v1", JSON.stringify(v)); }
-    function getCommentsMap() { return JSON.parse(localStorage.getItem("sosmed_comments_v1") || "{}"); }
-    function setCommentsMap(v) { localStorage.setItem("sosmed_comments_v1", JSON.stringify(v)); }
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegBtn").classList.toggle("active", mode === "register");
+      document.getElementById("regNameField").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("btnAuthSubmit").textContent = mode === "login" ? "Masuk" : "Daftar";
+      setStatus("authStatus", "");
+    }
 
     function setStatus(id, text, isErr = false) {
       const el = document.getElementById(id);
@@ -258,9 +264,68 @@
       el.className = "status " + (isErr ? "err" : "ok");
     }
 
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function getLikesMap() { return JSON.parse(localStorage.getItem("sosmed_likes_v1") || "{}"); }
+    function setLikesMap(v) { localStorage.setItem("sosmed_likes_v1", JSON.stringify(v)); }
+    function getCommentsMap() { return JSON.parse(localStorage.getItem("sosmed_comments_v1") || "{}"); }
+    function setCommentsMap(v) { localStorage.setItem("sosmed_comments_v1", JSON.stringify(v)); }
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const nama = document.getElementById("authNama").value.trim() || email.split("@")[0];
+      setStatus("authStatus", "Memproses...");
+
+      if (authMode === "register") {
+        const { data, error } = await db.auth.signUp({ email, password, options: { data: { nama } } });
+        if (error) return setStatus("authStatus", error.message, true);
+        if (data.user && data.session) {
+          await ensureProfileRow(data.user, nama);
+          setStatus("authStatus", "Akun berhasil dibuat!");
+        } else {
+          setStatus("authStatus", "Pendaftaran berhasil. Cek email untuk konfirmasi lalu Masuk.");
+        }
+      } else {
+        const { data, error } = await db.auth.signInWithPassword({ email, password });
+        if (error) return setStatus("authStatus", error.message, true);
+        await ensureProfileRow(data.user, data.user.user_metadata?.nama);
+      }
+    });
+
+    async function ensureProfileRow(user, namaDefault) {
+      const nama = (namaDefault || user.user_metadata?.nama || user.email.split("@")[0]).trim();
+      await db.from("sosmed_users").upsert([{
+        auth_id: user.id,
+        kontak: user.email,
+        nama,
+        avatar_url: null
+      }], { onConflict: "auth_id" });
+    }
+
+    async function loadMyProfile() {
+      const { data } = await db.from("sosmed_users").select("auth_id, kontak, nama, avatar_url").eq("auth_id", sessionUser.id).maybeSingle();
+      myProfile = {
+        auth_id: sessionUser.id,
+        email: sessionUser.email,
+        nama: data?.nama || sessionUser.user_metadata?.nama || sessionUser.email.split("@")[0],
+        avatar_url: data?.avatar_url || null
+      };
+      document.getElementById("myChatId").textContent = myProfile.auth_id;
+      renderProfileUI();
+    }
+
+    async function logoutUser() {
+      if (inboxSub) db.removeChannel(inboxSub);
+      await db.auth.signOut();
+    }
+
     function copyMyId() {
-      navigator.clipboard?.writeText(me.kontak);
-      alert("ID disalin: " + me.kontak);
+      navigator.clipboard?.writeText(myProfile.auth_id);
+      alert("ID disalin: " + myProfile.auth_id);
     }
 
     function openTab(tabName) {
@@ -270,10 +335,7 @@
       document.getElementById("pageTitle").textContent = tabName;
       document.getElementById("btnOpenPost").style.display = tabName === "Beranda" ? "inline-block" : "none";
       if (tabName === "Beranda") loadFeed();
-      if (tabName === "Chat") {
-        document.getElementById("myChatId").textContent = me.kontak;
-        refreshUnreadCounts().then(() => { if (!activePeer) searchUsers(); });
-      }
+      if (tabName === "Chat") refreshUnreadCounts().then(() => { if (!activePeer) searchUsers(); });
       if (tabName === "Pengaturan") renderProfileUI();
     }
 
@@ -282,37 +344,12 @@
       if (!show) setStatus("postStatus", "");
     }
 
-    function fileToDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
     async function uploadToStorage(folder, file) {
-      if (hasSupabase) {
-        const ext = file.name.split(".").pop();
-        const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
-        const { error } = await db.storage.from(BUCKET).upload(path, file);
-        if (error) throw new Error(error.message);
-        return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-      }
-      if (file.type && file.type.startsWith("image/") && file.size <= 1500000) {
-        return await fileToDataUrl(file);
-      }
-      return URL.createObjectURL(file);
-    }
-
-    async function syncUserToSupabase() {
-      if (!hasSupabase) return { error: { message: "Supabase tidak aktif" } };
-      const { error } = await db.from("sosmed_users").upsert([{
-        kontak: me.kontak,
-        nama: me.nama,
-        avatar_url: me.avatar_url || null
-      }], { onConflict: "kontak" });
-      return { error };
+      const ext = file.name.split(".").pop();
+      const path = `${sessionUser.id}/${folder}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error } = await db.storage.from(BUCKET).upload(path, file);
+      if (error) throw new Error(error.message);
+      return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
     }
 
     document.getElementById("postForm").addEventListener("submit", async (e) => {
@@ -330,28 +367,19 @@
       try {
         const media_url = await uploadToStorage("posts", file);
         const media_type = file.type.startsWith("video") ? "video" : "image";
-        const newPost = {
-          id: createUuid(),
-          user_kontak: me.kontak,
-          user_nama: me.nama,
+        const { error } = await db.from("sosmed_posts").insert([{
+          author_id: sessionUser.id,
+          user_kontak: myProfile.email,
+          user_nama: myProfile.nama,
           media_url,
           media_type,
           caption,
           is_private: isPrivate,
           allow_download: allowDownload,
           created_at: new Date().toISOString()
-        };
+        }]);
+        if (error) throw new Error(error.message);
 
-        if (hasSupabase) {
-          const { error } = await db.from("sosmed_posts").insert([newPost]);
-          if (error) throw new Error(error.message);
-        } else {
-          const list = getLocalPosts();
-          list.unshift(newPost);
-          setLocalPosts(list);
-        }
-
-        if (me.nama !== "Tamu" || me.avatar_url) await syncUserToSupabase();
         document.getElementById("postForm").reset();
         document.getElementById("postAllowDownload").checked = true;
         togglePostModal(false);
@@ -365,14 +393,12 @@
 
     async function loadFeed() {
       const box = document.getElementById("feedList");
-      let posts = [];
-      if (hasSupabase) {
-        const { data } = await db.from("sosmed_posts").select("*").order("created_at", { ascending: false });
-        posts = (data || []).filter(p => !p.is_private || sameId(p.user_kontak, me.kontak));
-      } else {
-        posts = getLocalPosts().filter(p => !p.is_private || sameId(p.user_kontak, me.kontak));
+      const { data, error } = await db.from("sosmed_posts").select("*").order("created_at", { ascending: false });
+      if (error) {
+        box.innerHTML = `<p style="text-align:center;color:#f87171;margin-top:30px;">${escapeHtml(error.message)}</p>`;
+        return;
       }
-
+      const posts = data || [];
       if (!posts.length) {
         box.innerHTML = `<p style="text-align:center;color:var(--muted);margin-top:30px;">Belum ada postingan.</p>`;
         return;
@@ -382,7 +408,7 @@
       const commentsMap = getCommentsMap();
 
       box.innerHTML = posts.map(p => {
-        const isOwner = sameId(p.user_kontak, me.kontak);
+        const isOwner = p.author_id === sessionUser.id;
         const canDownload = isOwner || p.allow_download !== false;
         const protectAttr = canDownload ? "" : `class="post-media no-save" oncontextmenu="return false;" draggable="false" controlsList="nodownload"`;
         const mediaTag = p.media_type === "video"
@@ -390,14 +416,14 @@
           : `<img ${canDownload ? 'class="post-media"' : protectAttr} src="${p.media_url}" loading="lazy" />`;
 
         const likers = likesMap[p.id] || [];
-        const isLiked = likers.some(x => sameId(x, me.kontak));
+        const isLiked = likers.includes(sessionUser.id);
         const comments = commentsMap[p.id] || [];
         const isOpen = !!openComments[p.id];
 
         return `
           <div class="post-card">
             <div class="post-head">
-              <div class="avatar-sm">${escapeHtml((p.user_nama || "T")[0].toUpperCase())}</div>
+              <div class="avatar-sm">${escapeHtml((p.user_nama || "U")[0].toUpperCase())}</div>
               <div>
                 <div style="font-weight:700;font-size:0.9rem;">
                   ${escapeHtml(p.user_nama)}
@@ -416,7 +442,7 @@
               </div>
               ${canDownload ? `<button class="btn-dl" onclick="downloadMedia('${p.media_url}', 'post_${p.id}')">⬇ Unduh</button>` : ""}
             </div>
-            <div class="comment-box ${isOpen ? "active" : ""}" id="cbox_${p.id}">
+            <div class="comment-box ${isOpen ? "active" : ""}">
               <div class="comment-list">
                 ${comments.length ? comments.map(c => `
                   <div class="comment-item">
@@ -438,9 +464,9 @@
     function toggleLike(postId) {
       const likesMap = getLikesMap();
       const arr = likesMap[postId] || [];
-      const idx = arr.findIndex(x => sameId(x, me.kontak));
+      const idx = arr.indexOf(sessionUser.id);
       if (idx >= 0) arr.splice(idx, 1);
-      else arr.push(me.kontak);
+      else arr.push(sessionUser.id);
       likesMap[postId] = arr;
       setLikesMap(likesMap);
       loadFeed();
@@ -458,7 +484,7 @@
       if (!teks) return;
       const commentsMap = getCommentsMap();
       const arr = commentsMap[postId] || [];
-      arr.push({ nama: me.nama || me.kontak, kontak: me.kontak, teks, created_at: new Date().toISOString() });
+      arr.push({ nama: myProfile.nama, teks, created_at: new Date().toISOString() });
       commentsMap[postId] = arr;
       setCommentsMap(commentsMap);
       openComments[postId] = true;
@@ -482,20 +508,47 @@
       }
     }
 
-    function renderUserList(users) {
+    async function searchUsers() {
+      const q = document.getElementById("searchQuery").value.trim().toLowerCase();
       const resBox = document.getElementById("searchResults");
-      if (!users.length) {
-        resBox.innerHTML = `<p style="text-align:center;color:var(--muted);margin-top:20px;">ID tidak ditemukan.</p>`;
+
+      const [uRes, mRes] = await Promise.all([
+        db.from("sosmed_users").select("auth_id, kontak, nama, avatar_url").not("auth_id", "is", null),
+        db.from("sosmed_messages").select("sender_id, receiver_id, created_at")
+      ]);
+
+      if (uRes.error) {
+        resBox.innerHTML = `<p style="text-align:center;color:#f87171;margin-top:20px;">${escapeHtml(uRes.error.message)}</p>`;
         return;
       }
-      resBox.innerHTML = users.map(u => {
-        const unread = unreadBySender[u.kontak] || 0;
+
+      const partners = new Set();
+      (mRes.data || []).forEach(m => {
+        if (m.sender_id === sessionUser.id && m.receiver_id) partners.add(m.receiver_id);
+        if (m.receiver_id === sessionUser.id && m.sender_id) partners.add(m.sender_id);
+      });
+
+      const list = (uRes.data || [])
+        .filter(u => u.auth_id !== sessionUser.id)
+        .filter(u => {
+          if (q) return String(u.auth_id).toLowerCase().includes(q) || String(u.nama || "").toLowerCase().includes(q);
+          return partners.has(u.auth_id);
+        })
+        .sort((a, b) => (unreadBySender[b.auth_id] || 0) - (unreadBySender[a.auth_id] || 0));
+
+      if (!list.length) {
+        resBox.innerHTML = `<p style="text-align:center;color:var(--muted);margin-top:20px;">${q ? "ID tidak ditemukan." : "Belum ada percakapan. Cari ID akun temanmu di atas."}</p>`;
+        return;
+      }
+
+      resBox.innerHTML = list.map(u => {
+        const unread = unreadBySender[u.auth_id] || 0;
         return `
           <div class="user-item" onclick='openChatRoom(${JSON.stringify(u)})'>
-            <div class="avatar-sm">${escapeHtml((u.nama || u.kontak)[0].toUpperCase())}</div>
+            <div class="avatar-sm">${escapeHtml((u.nama || "U")[0].toUpperCase())}</div>
             <div style="min-width:0;">
               <div style="font-weight:700;">${escapeHtml(u.nama || u.kontak)}</div>
-              <div class="meta">${escapeHtml(u.kontak)}</div>
+              <div class="meta">${escapeHtml(u.auth_id)}</div>
             </div>
             ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ""}
           </div>
@@ -503,81 +556,27 @@
       }).join("");
     }
 
-    async function searchUsers() {
-      const q = document.getElementById("searchQuery").value.trim().toLowerCase();
-      const resBox = document.getElementById("searchResults");
-
-      if (!hasSupabase) {
-        renderUserList(q ? (me.kontak.toLowerCase().includes(q) ? [me] : []) : [me]);
-        return;
-      }
-
-      const [uRes, mRes] = await Promise.all([
-        db.from("sosmed_users").select("id, kontak, nama, avatar_url"),
-        db.from("sosmed_messages").select("sender_kontak, receiver_kontak, created_at")
-      ]);
-
-      if (uRes.error) {
-        resBox.innerHTML = `<p style="text-align:center;color:#f87171;margin-top:20px;">Error cari ID: ${escapeHtml(uRes.error.message)}</p>`;
-        return;
-      }
-
-      const chatPartners = new Set();
-      (mRes.data || []).forEach(m => {
-        if (sameId(m.sender_kontak, me.kontak) && m.receiver_kontak) chatPartners.add(m.receiver_kontak);
-        if (sameId(m.receiver_kontak, me.kontak) && m.sender_kontak) chatPartners.add(m.sender_kontak);
-      });
-
-      const list = (uRes.data || [])
-        .filter(u => !sameId(u.kontak, me.kontak))
-        .filter(u => {
-          const isPartner = Array.from(chatPartners).some(p => sameId(p, u.kontak));
-          if (q) return String(u.kontak || "").toLowerCase().includes(q) || String(u.nama || "").toLowerCase().includes(q);
-          return isPartner || (u.nama && u.nama !== "Tamu");
-        })
-        .sort((a, b) => {
-          const ua = unreadBySender[a.kontak] || 0;
-          const ub = unreadBySender[b.kontak] || 0;
-          if (ub !== ua) return ub - ua;
-          const pa = Array.from(chatPartners).some(p => sameId(p, a.kontak)) ? 1 : 0;
-          const pb = Array.from(chatPartners).some(p => sameId(p, b.kontak)) ? 1 : 0;
-          return pb - pa;
-        });
-
-      renderUserList(list);
-    }
-
     async function refreshUnreadCounts() {
-      if (!hasSupabase) return;
-      const { data, error } = await db
-        .from("sosmed_messages")
-        .select("sender_kontak, receiver_kontak, created_at");
+      const { data, error } = await db.from("sosmed_messages").select("sender_id, receiver_id, created_at").eq("receiver_id", sessionUser.id);
       if (error) return;
-
-      const seenMap = JSON.parse(localStorage.getItem("chat_seen_at") || "{}");
+      const seenMap = JSON.parse(localStorage.getItem("chat_seen_auth_" + sessionUser.id) || "{}");
       const counts = {};
       (data || []).forEach(m => {
-        if (!sameId(m.receiver_kontak, me.kontak)) return;
-        const sender = String(m.sender_kontak || "").trim();
-        const seenAt = seenMap[sender] || "1970-01-01T00:00:00.000Z";
-        if (m.created_at > seenAt) counts[sender] = (counts[sender] || 0) + 1;
+        const seenAt = seenMap[m.sender_id] || "1970-01-01T00:00:00.000Z";
+        if (m.created_at > seenAt) counts[m.sender_id] = (counts[m.sender_id] || 0) + 1;
       });
       unreadBySender = counts;
-
       const total = Object.values(counts).reduce((a, b) => a + b, 0);
       const dot = document.getElementById("navChatDot");
-      if (dot) {
-        dot.textContent = total > 99 ? "99+" : String(total);
-        dot.style.display = total > 0 ? "flex" : "none";
-      }
+      dot.textContent = total > 99 ? "99+" : String(total);
+      dot.style.display = total > 0 ? "flex" : "none";
     }
 
-    function markPeerSeen(peerKontak) {
-      const key = String(peerKontak || "").trim();
-      const seenMap = JSON.parse(localStorage.getItem("chat_seen_at") || "{}");
-      seenMap[key] = new Date().toISOString();
-      localStorage.setItem("chat_seen_at", JSON.stringify(seenMap));
-      unreadBySender[key] = 0;
+    function markPeerSeen(peerId) {
+      const seenMap = JSON.parse(localStorage.getItem("chat_seen_auth_" + sessionUser.id) || "{}");
+      seenMap[peerId] = new Date().toISOString();
+      localStorage.setItem("chat_seen_auth_" + sessionUser.id, JSON.stringify(seenMap));
+      unreadBySender[peerId] = 0;
       refreshUnreadCounts();
     }
 
@@ -586,8 +585,8 @@
       document.getElementById("chatSearchView").style.display = "none";
       document.getElementById("chatRoomView").classList.add("active");
       document.getElementById("peerName").textContent = peer.nama || peer.kontak;
-      document.getElementById("peerKontak").textContent = peer.kontak;
-      markPeerSeen(peer.kontak);
+      document.getElementById("peerId").textContent = peer.auth_id;
+      markPeerSeen(peer.auth_id);
       await loadChatMessages();
     }
 
@@ -605,29 +604,20 @@
     }
 
     async function loadChatMessages() {
+      const { data } = await db.from("sosmed_messages").select("*").order("created_at", { ascending: true });
+      const msgs = (data || []).filter(m =>
+        (m.sender_id === sessionUser.id && m.receiver_id === activePeer.auth_id) ||
+        (m.sender_id === activePeer.auth_id && m.receiver_id === sessionUser.id)
+      );
       const box = document.getElementById("chatMsgs");
       box.innerHTML = "";
-      let msgs = [];
-      if (hasSupabase) {
-        const { data } = await db.from("sosmed_messages").select("*").order("created_at", { ascending: true });
-        msgs = (data || []).filter(m =>
-          (sameId(m.sender_kontak, me.kontak) && sameId(m.receiver_kontak, activePeer.kontak)) ||
-          (sameId(m.sender_kontak, activePeer.kontak) && sameId(m.receiver_kontak, me.kontak))
-        );
-      } else {
-        msgs = getLocalMsgs().filter(m =>
-          (sameId(m.sender_kontak, me.kontak) && sameId(m.receiver_kontak, activePeer.kontak)) ||
-          (sameId(m.sender_kontak, activePeer.kontak) && sameId(m.receiver_kontak, me.kontak))
-        );
-      }
       msgs.forEach(renderBubble);
       box.scrollTop = box.scrollHeight;
     }
 
     function renderBubble(m) {
       const box = document.getElementById("chatMsgs");
-      if (!box) return;
-      const isMe = sameId(m.sender_kontak, me.kontak);
+      const isMe = m.sender_id === sessionUser.id;
       const div = document.createElement("div");
       div.className = "bubble " + (isMe ? "me" : "other");
       const jam = new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
@@ -638,21 +628,18 @@
     }
 
     function subscribeInbox() {
-      if (!hasSupabase) return;
       if (inboxSub) db.removeChannel(inboxSub);
-      inboxSub = db.channel("inbox_all_" + me.kontak)
+      inboxSub = db.channel("auth_inbox_" + sessionUser.id)
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "sosmed_messages" }, async ({ new: m }) => {
           if (!m) return;
-          const forMe = sameId(m.receiver_kontak, me.kontak);
-          const inActiveRoom = activePeer && (
-            (sameId(m.sender_kontak, me.kontak) && sameId(m.receiver_kontak, activePeer.kontak)) ||
-            (sameId(m.sender_kontak, activePeer.kontak) && sameId(m.receiver_kontak, me.kontak))
+          const inRoom = activePeer && (
+            (m.sender_id === sessionUser.id && m.receiver_id === activePeer.auth_id) ||
+            (m.sender_id === activePeer.auth_id && m.receiver_id === sessionUser.id)
           );
-
-          if (inActiveRoom) {
+          if (inRoom) {
             await loadChatMessages();
-            if (forMe) markPeerSeen(m.sender_kontak);
-          } else if (forMe) {
+            if (m.receiver_id === sessionUser.id) markPeerSeen(m.sender_id);
+          } else if (m.receiver_id === sessionUser.id) {
             await refreshUnreadCounts();
             if (document.getElementById("tabChat").classList.contains("active") && !activePeer) searchUsers();
           }
@@ -678,72 +665,74 @@
         media_type = "image";
       }
 
-      const msg = {
-        id: createUuid(),
-        sender_kontak: me.kontak,
-        receiver_kontak: activePeer.kontak,
+      const { error } = await db.from("sosmed_messages").insert([{
+        sender_id: sessionUser.id,
+        receiver_id: activePeer.auth_id,
+        sender_kontak: myProfile.email,
+        receiver_kontak: activePeer.kontak || activePeer.auth_id,
         pesan,
         media_url,
         media_type,
         created_at: new Date().toISOString()
-      };
+      }]);
 
+      if (error) { alert("Gagal kirim: " + error.message); btn.disabled = false; return; }
       input.value = "";
       fileInput.value = "";
       document.getElementById("chatFileNote").textContent = "";
-
-      if (hasSupabase) {
-        const { error } = await db.from("sosmed_messages").insert([msg]);
-        if (error) { alert("Gagal kirim pesan: " + error.message); btn.disabled = false; return; }
-        await loadChatMessages();
-      } else {
-        const list = getLocalMsgs();
-        list.push(msg);
-        setLocalMsgs(list);
-        renderBubble(msg);
-      }
+      await loadChatMessages();
       btn.disabled = false;
     });
 
     function renderProfileUI() {
-      document.getElementById("myProfileName").textContent = me.nama;
-      document.getElementById("myProfileKontak").textContent = me.kontak;
-      document.getElementById("editNama").value = me.nama;
-      document.getElementById("editKontak").value = me.kontak;
+      document.getElementById("myProfileName").textContent = myProfile.nama;
+      document.getElementById("myProfileEmail").textContent = myProfile.email;
+      document.getElementById("myProfileId").textContent = myProfile.auth_id;
+      document.getElementById("editNama").value = myProfile.nama;
       const img = document.getElementById("myAvatarImg");
       const txt = document.getElementById("myAvatarTxt");
-      if (me.avatar_url) { img.src = me.avatar_url; img.style.display = "block"; txt.style.display = "none"; }
-      else { img.style.display = "none"; txt.style.display = "flex"; txt.textContent = (me.nama || "T")[0].toUpperCase(); }
+      if (myProfile.avatar_url) { img.src = myProfile.avatar_url; img.style.display = "block"; txt.style.display = "none"; }
+      else { img.style.display = "none"; txt.style.display = "flex"; txt.textContent = (myProfile.nama || "U")[0].toUpperCase(); }
     }
 
     async function saveProfile() {
-      const nama = document.getElementById("editNama").value.trim() || "Tamu";
+      const nama = document.getElementById("editNama").value.trim() || myProfile.email.split("@")[0];
       const file = document.getElementById("editAvatar").files[0];
       setStatus("profileStatus", "Menyimpan...");
       try {
-        if (file) me.avatar_url = await uploadToStorage("avatars", file);
-        me.nama = nama;
-        me.kontak = savedId;
-        localStorage.setItem("demo_sosmed_me", JSON.stringify(me));
-        if (hasSupabase) {
-          const { error } = await syncUserToSupabase();
-          if (error) throw new Error(error.message);
-        }
+        let avatar_url = myProfile.avatar_url;
+        if (file) avatar_url = await uploadToStorage("avatars", file);
+        const { error } = await db.from("sosmed_users").upsert([{
+          auth_id: sessionUser.id,
+          kontak: myProfile.email,
+          nama,
+          avatar_url
+        }], { onConflict: "auth_id" });
+        if (error) throw new Error(error.message);
+        myProfile.nama = nama;
+        myProfile.avatar_url = avatar_url;
         renderProfileUI();
-        setStatus("profileStatus", "Profil tersimpan ke Supabase!");
+        setStatus("profileStatus", "Profil tersimpan!");
       } catch (err) {
         setStatus("profileStatus", "Gagal simpan: " + err.message, true);
       }
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    }
-
-    document.getElementById("myChatId").textContent = me.kontak;
-    refreshUnreadCounts();
-    subscribeInbox();
-    loadFeed();
+    db.auth.onAuthStateChange(async (_event, session) => {
+      sessionUser = session?.user || null;
+      if (sessionUser) {
+        document.getElementById("authScreen").style.display = "none";
+        document.getElementById("appScreen").classList.add("active");
+        await loadMyProfile();
+        await refreshUnreadCounts();
+        subscribeInbox();
+        loadFeed();
+      } else {
+        activePeer = null;
+        document.getElementById("appScreen").classList.remove("active");
+        document.getElementById("authScreen").style.display = "flex";
+      }
+    });
   </script>
 </body>
 </html>
