@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - Sosmed Web</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { --bg:#0b1120; --card:#151e32; --border:#26334d; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --danger:#ef4444; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,sans-serif; }
+    body { background:var(--bg); color:var(--text); padding:16px; min-height:100vh; }
+
+    .lock { max-width:340px; margin:80px auto; background:var(--card); padding:24px; border-radius:16px; border:1px solid var(--border); text-align:center; }
+    .lock input { width:100%; padding:11px; margin:14px 0; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); }
+    .lock button, .btn-ref, .btn-back { padding:9px 14px; border:none; border-radius:10px; background:var(--accent); color:#0b1120; font-weight:700; cursor:pointer; font-size:0.85rem; }
+    .btn-back { background:transparent; color:var(--text); border:1px solid var(--border); }
+
+    .panel { display:none; max-width:960px; margin:0 auto; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+    .nav-bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .breadcrumb { font-size:0.85rem; color:var(--muted); margin-bottom:14px; }
+
+    .home-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; }
+    .menu-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:26px 20px; text-align:left; cursor:pointer; transition:0.15s; color:var(--text); }
+    .menu-card:hover { border-color:var(--accent); transform:translateY(-2px); }
+    .menu-card .ico { font-size:1.8rem; margin-bottom:10px; }
+    .menu-card h2 { font-size:1.15rem; margin-bottom:4px; }
+    .menu-card p { font-size:0.84rem; color:var(--muted); }
+
+    .list-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; }
+    .item-btn { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px; text-align:left; cursor:pointer; color:var(--text); display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .item-btn:hover { border-color:var(--accent); }
+    .item-btn .sub { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+    .player-left { display:flex; align-items:center; gap:12px; min-width:0; }
+    .player-avatar { width:42px; height:42px; border-radius:50%; object-fit:cover; flex-shrink:0; background:rgba(56,189,248,0.18); color:var(--accent); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.95rem; }
+
+    .media-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:14px; }
+    .media-card { background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+    .media-card img, .media-card video { width:100%; height:220px; object-fit:cover; background:#000; display:block; }
+    .media-body { padding:12px; font-size:0.85rem; }
+    .meta { font-size:0.74rem; color:var(--muted); margin-top:4px; }
+    .badge { display:inline-block; font-size:0.7rem; padding:2px 7px; border-radius:6px; margin-top:6px; margin-right:4px; }
+    .badge-priv { background:rgba(239,68,68,0.2); color:#f87171; }
+    .badge-pub { background:rgba(56,189,248,0.15); color:var(--accent); }
+    .actions { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+    .btn-dl { background:rgba(56,189,248,0.15); color:var(--accent); border:1px solid rgba(56,189,248,0.4); padding:5px 10px; border-radius:7px; font-size:0.76rem; cursor:pointer; }
+    .btn-del { background:var(--danger); color:#fff; border:none; padding:5px 10px; border-radius:7px; font-size:0.76rem; cursor:pointer; }
+    .msg-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; }
+    .msg-box img { max-width:260px; border-radius:10px; display:block; margin:8px 0; }
+    .empty { color:var(--muted); text-align:center; padding:30px 10px; font-size:0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="lock" id="lockScreen">
+    <h2>Login Admin</h2>
+    <input type="password" id="adminPass" placeholder="Password admin" />
+    <button style="width:100%;" onclick="unlock()">Masuk</button>
+    <p id="err" style="color:#f87171;font-size:0.82rem;margin-top:8px;"></p>
+  </div>
+
+  <div class="panel" id="panel">
+    <div class="topbar">
+      <h1>Panel Admin</h1>
+      <div class="nav-bar">
+        <button class="btn-back" id="btnBack" style="display:none;" onclick="goBack()">← Kembali</button>
+        <button class="btn-back" onclick="goHome()">Menu Awal</button>
+        <button class="btn-ref" onclick="refreshCurrent()">Refresh</button>
+      </div>
+    </div>
+
+    <div class="breadcrumb" id="breadcrumb">Menu Utama</div>
+    <div id="viewArea"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://nzlphbjmpnjebovqkhou.supabase.co";
+    const SUPABASE_KEY = "GANTI_DENGAN_PUBLISHABLE_KEY_LENGKAP";
+    const ADMIN_PASSWORD = "admin123";
+    const hasSupabase = SUPABASE_URL.startsWith("http") && !SUPABASE_KEY.startsWith("GANTI_");
+    const db = hasSupabase ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+    const DEMO_PLAYERS = [
+      { kontak: "0812000001", nama: "Putra", avatar_url: null },
+      { kontak: "saffa@mail.com", nama: "Saffa", avatar_url: null },
+      { kontak: "0812000003", nama: "Budi", avatar_url: null }
+    ];
+
+    let state = { view: "home", selectedUser: null, selectedPeer: null };
+    let historyStack = [];
+    let cachePosts = [], cacheMsgs = [], cacheUsers = [];
+
+    function unlock() {
+      if (document.getElementById("adminPass").value !== ADMIN_PASSWORD) {
+        document.getElementById("err").textContent = "Password salah!";
+        return;
+      }
+      document.getElementById("lockScreen").style.display = "none";
+      document.getElementById("panel").style.display = "block";
+      refreshCurrent();
+    }
+
+    async function fetchAllData() {
+      if (hasSupabase) {
+        const [uRes, pRes, mRes] = await Promise.all([
+          db.from("sosmed_users").select("kontak, nama, avatar_url"),
+          db.from("sosmed_posts").select("*").order("created_at", { ascending: false }),
+          db.from("sosmed_messages").select("*").order("created_at", { ascending: false })
+        ]);
+        cacheUsers = uRes.data || [];
+        cachePosts = pRes.data || [];
+        cacheMsgs = mRes.data || [];
+      } else {
+        const localMe = JSON.parse(localStorage.getItem("demo_sosmed_me") || "null");
+        cacheUsers = localMe ? [{ kontak: localMe.kontak, nama: localMe.nama, avatar_url: localMe.avatar_url }] : [];
+        cachePosts = JSON.parse(localStorage.getItem("demo_posts") || "[]");
+        cacheMsgs = JSON.parse(localStorage.getItem("demo_msgs") || "[]");
+      }
+    }
+
+    function getPlayerList() {
+      const map = new Map();
+      const upsert = (kontak, nama, avatar_url = null) => {
+        const cleanName = (nama || kontak || "").trim();
+        if (!cleanName) return;
+        const key = cleanName.toLowerCase();
+        const prev = map.get(key);
+        map.set(key, {
+          kontak: prev?.kontak || kontak || cleanName,
+          nama: prev?.nama || cleanName,
+          avatar_url: avatar_url || prev?.avatar_url || null,
+          kontaks: Array.from(new Set([...(prev?.kontaks || []), ...(kontak ? [kontak] : [])]))
+        });
+      };
+
+      DEMO_PLAYERS.forEach(u => upsert(u.kontak, u.nama, u.avatar_url || null));
+      cacheUsers.forEach(u => upsert(u.kontak, u.nama || u.kontak, u.avatar_url || null));
+      cachePosts.forEach(p => upsert(p.user_kontak, p.user_nama || p.user_kontak, p.avatar_url || null));
+      cacheMsgs.forEach(m => {
+        upsert(m.sender_kontak, m.sender_nama || m.sender_kontak, null);
+        upsert(m.receiver_kontak, m.receiver_nama || m.receiver_kontak, null);
+      });
+      return Array.from(map.values());
+    }
+
+    function renderAvatar(u) {
+      if (u.avatar_url) {
+        return `<img class="player-avatar" src="${esc(u.avatar_url)}" alt="${esc(u.nama)}" loading="lazy" />`;
+      }
+      const initial = (u.nama || "?").trim()[0].toUpperCase();
+      return `<div class="player-avatar">${esc(initial)}</div>`;
+    }
+
+    function navigate(nextState) {
+      historyStack.push(JSON.parse(JSON.stringify(state)));
+      state = { ...state, ...nextState };
+      renderView();
+    }
+
+    function goBack() {
+      if (!historyStack.length) return goHome();
+      state = historyStack.pop();
+      renderView();
+    }
+
+    function goHome() {
+      historyStack = [];
+      state = { view: "home", selectedUser: null, selectedPeer: null };
+      renderView();
+    }
+
+    async function refreshCurrent() {
+      await fetchAllData();
+      renderView();
+    }
+
+    function renderView() {
+      const area = document.getElementById("viewArea");
+      const crumb = document.getElementById("breadcrumb");
+      const btnBack = document.getElementById("btnBack");
+      btnBack.style.display = state.view === "home" ? "none" : "inline-block";
+
+      const players = getPlayerList();
+
+      if (state.view === "home") {
+        crumb.textContent = "Menu Utama (2 Pilihan)";
+        area.innerHTML = `
+          <div class="home-grid">
+            <button class="menu-card" onclick="navigate({ view: 'posts_users' })">
+              <div class="ico">🖼️</div>
+              <h2>Postingan</h2>
+              <p>Lihat daftar nama player lalu buka media yang diposting (termasuk privat).</p>
+            </button>
+            <button class="menu-card" onclick="navigate({ view: 'chat_users' })">
+              <div class="ico">💬</div>
+              <h2>Chat Pribadi</h2>
+              <p>Pilih nama player → daftar lawan chat → buka media & pesan yang dikirim.</p>
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.view === "posts_users") {
+        crumb.textContent = "Menu Utama > Postingan > Pilih Nama Player";
+        if (!players.length) return (area.innerHTML = `<div class="empty">Belum ada player.</div>`);
+        area.innerHTML = `<div class="list-grid">` + players.map(u => {
+          const count = cachePosts.filter(p => u.kontaks.includes(p.user_kontak) || (p.user_nama || "").toLowerCase() === u.nama.toLowerCase()).length;
+          return `
+            <button class="item-btn" onclick='navigate({ view: "posts_media", selectedUser: ${JSON.stringify(u)} })'>
+              <div class="player-left">
+                ${renderAvatar(u)}
+                <div>
+                  <div style="font-weight:700;">${esc(u.nama)}</div>
+                  <div class="sub">${count} postingan</div>
+                </div>
+              </div>
+              <span>→</span>
+            </button>
+          `;
+        }).join("") + `</div>`;
+        return;
+      }
+
+      if (state.view === "posts_media") {
+        const u = state.selectedUser;
+        crumb.textContent = `Menu Utama > Postingan > ${u.nama}`;
+        const items = cachePosts.filter(p => (u.kontaks || [u.kontak]).includes(p.user_kontak) || (p.user_nama || "").toLowerCase() === u.nama.toLowerCase());
+        if (!items.length) return (area.innerHTML = `<div class="empty">Player ini belum punya postingan.</div>`);
+        area.innerHTML = `<div class="media-grid">` + items.map(p => `
+          <div class="media-card">
+            ${p.media_type === "video"
+              ? `<video src="${p.media_url}" controls playsinline></video>`
+              : `<img src="${p.media_url}" loading="lazy" />`}
+            <div class="media-body">
+              <div>${esc(p.caption || "(Tanpa caption)")}</div>
+              <div class="meta">${new Date(p.created_at).toLocaleString("id-ID")}</div>
+              <span class="badge ${p.is_private ? "badge-priv" : "badge-pub"}">${p.is_private ? "🔒 Privat" : "Publik"}</span>
+              <div class="actions">
+                ${p.media_url ? `<button class="btn-dl" onclick="downloadMedia('${p.media_url}', 'post_${p.id}')">Unduh</button>` : ""}
+                <button class="btn-del" onclick="delPost('${p.id}')">Hapus</button>
+              </div>
+            </div>
+          </div>
+        `).join("") + `</div>`;
+        return;
+      }
+
+      if (state.view === "chat_users") {
+        crumb.textContent = "Menu Utama > Chat Pribadi > Pilih Nama Player";
+        if (!players.length) return (area.innerHTML = `<div class="empty">Belum ada player.</div>`);
+        area.innerHTML = `<div class="list-grid">` + players.map(u => {
+          const peers = getChatPeersFor(u.kontak);
+          return `
+            <button class="item-btn" onclick='navigate({ view: "chat_threads", selectedUser: ${JSON.stringify(u)} })'>
+              <div class="player-left">
+                ${renderAvatar(u)}
+                <div>
+                  <div style="font-weight:700;">${esc(u.nama)}</div>
+                  <div class="sub">${peers.length} percakapan</div>
+                </div>
+              </div>
+              <span>→</span>
+            </button>
+          `;
+        }).join("") + `</div>`;
+        return;
+      }
+
+      if (state.view === "chat_threads") {
+        const u = state.selectedUser;
+        crumb.textContent = `Menu Utama > Chat Pribadi > ${u.nama} > Daftar Chat`;
+        const peers = getChatPeersFor(u.kontak);
+        if (!peers.length) return (area.innerHTML = `<div class="empty">${esc(u.nama)} belum punya riwayat chat.</div>`);
+        area.innerHTML = `<div class="list-grid">` + peers.map(peer => {
+          const pairMsgs = getPairMessages(u.kontak, peer.kontak);
+          const mediaCount = pairMsgs.filter(m => m.media_url).length;
+          return `
+            <button class="item-btn" onclick='navigate({ view: "chat_media", selectedPeer: ${JSON.stringify(peer)} })'>
+              <div>
+                <div style="font-weight:700;">${esc(u.nama)} - ${esc(peer.nama)}</div>
+                <div class="sub">${pairMsgs.length} pesan • ${mediaCount} foto</div>
+              </div>
+              <span>→</span>
+            </button>
+          `;
+        }).join("") + `</div>`;
+        return;
+      }
+
+      if (state.view === "chat_media") {
+        const u = state.selectedUser;
+        const peer = state.selectedPeer;
+        crumb.textContent = `Menu Utama > Chat Pribadi > ${u.nama} > ${u.nama} - ${peer.nama}`;
+        const msgs = getPairMessages(u.kontak, peer.kontak).slice().reverse();
+        if (!msgs.length) return (area.innerHTML = `<div class="empty">Tidak ada pesan di percakapan ini.</div>`);
+        area.innerHTML = msgs.map((m, i) => `
+          <div class="msg-box">
+            <div style="font-weight:700;font-size:0.84rem;">${esc(m.sender_kontak)} → ${esc(m.receiver_kontak)}</div>
+            ${m.pesan ? `<div style="margin-top:4px;">${esc(m.pesan)}</div>` : ""}
+            ${m.media_url ? `
+              <img src="${m.media_url}" loading="lazy" />
+              <div class="actions">
+                <button class="btn-dl" onclick="downloadMedia('${m.media_url}', 'chat_${i + 1}')">Unduh Foto</button>
+                ${m.id ? `<button class="btn-del" onclick="delMsgById('${m.id}')">Hapus</button>` : ""}
+              </div>
+            ` : (m.id ? `<div class="actions"><button class="btn-del" onclick="delMsgById('${m.id}')">Hapus</button></div>` : "")}
+            <div class="meta">${new Date(m.created_at).toLocaleString("id-ID")}</div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function getChatPeersFor(kontak) {
+      const nameMap = new Map(getPlayerList().map(p => [p.kontak, p.nama]));
+      const peers = new Set();
+      cacheMsgs.forEach(m => {
+        if (m.sender_kontak === kontak && m.receiver_kontak) peers.add(m.receiver_kontak);
+        if (m.receiver_kontak === kontak && m.sender_kontak) peers.add(m.sender_kontak);
+      });
+      return Array.from(peers).map(k => ({ kontak: k, nama: nameMap.get(k) || k }));
+    }
+
+    function getPairMessages(a, b) {
+      return cacheMsgs.filter(m =>
+        (m.sender_kontak === a && m.receiver_kontak === b) ||
+        (m.sender_kontak === b && m.receiver_kontak === a)
+      );
+    }
+
+    async function downloadMedia(url, filename) {
+      try {
+        const res = await fetch(url);
+        const blob = await res.blob();
+        const ext = blob.type.split("/")[1] || "jpg";
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${filename}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(a.href);
+      } catch {
+        alert("Gagal mengunduh file.");
+      }
+    }
+
+    async function delPost(id) {
+      if (!confirm("Hapus postingan ini?")) return;
+      if (hasSupabase) await db.from("sosmed_posts").delete().eq("id", id);
+      else {
+        const list = JSON.parse(localStorage.getItem("demo_posts") || "[]").filter(p => String(p.id) !== String(id));
+        localStorage.setItem("demo_posts", JSON.stringify(list));
+      }
+      await refreshCurrent();
+    }
+
+    async function delMsgById(id) {
+      if (!confirm("Hapus pesan ini?")) return;
+      if (hasSupabase) await db.from("sosmed_messages").delete().eq("id", id);
+      await refreshCurrent();
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sosmed Web</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b1120; --card: #151e32; --border: #26334d;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8;
+      --me: #0284c7; --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100dvh; display: flex; justify-content: center; }
+
+    .screen { width: 100%; max-width: 480px; min-height: 100dvh; display: flex; flex-direction: column; position: relative; background: var(--bg); border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+    .topbar { padding: 14px 16px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+    .topbar h2 { font-size: 1.05rem; }
+    .tab-page { display: none; flex: 1; overflow-y: auto; padding: 14px 14px 82px; }
+    .tab-page.active { display: block; }
+
+    /* BERANDA */
+    .post-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 14px; }
+    .post-head { padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+    .avatar-sm { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #0b1120; font-weight: 700; display: flex; align-items: center; justify-content: center; object-fit: cover; flex-shrink: 0; }
+    .post-media { width: 100%; max-height: 420px; object-fit: cover; background: #000; display: block; }
+    .post-body { padding: 10px 12px; font-size: 0.9rem; line-height: 1.4; }
+    .post-time { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+    .post-actions { display: flex; justify-content: space-between; align-items: center; padding: 0 12px 10px; gap: 8px; }
+    .btn-mini { padding: 7px 12px; border: none; border-radius: 8px; background: var(--accent); color: #0b1120; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .btn-dl { background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.4); padding: 5px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .badge { font-size: 0.7rem; padding: 2px 7px; border-radius: 6px; margin-left: 6px; font-weight: 600; }
+    .badge-priv { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .badge-nodl { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid var(--border); }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text); margin-bottom: 8px; }
+    .check-row input { width: auto; accent-color: var(--accent); }
+    .no-save { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+    /* MODAL */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-bg.active { display: flex; }
+    .modal { width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.94rem; outline: none;
+    }
+    .btn { width: 100%; padding: 11px; border: none; border-radius: 10px; background: var(--accent); color: #0b1120; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .status { font-size: 0.82rem; text-align: center; margin-top: 8px; min-height: 18px; }
+    .err { color: #f87171; } .ok { color: #4ade80; }
+
+    /* CHAT */
+    .search-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .search-row input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); outline: none; }
+    .user-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; cursor: pointer; }
+    .user-item .meta { font-size: 0.76rem; color: var(--muted); }
+    .chat-room { display: none; flex-direction: column; height: calc(100dvh - 125px); }
+    .chat-room.active { display: flex; }
+    .chat-msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
+    .bubble { max-width: 78%; padding: 9px 12px; border-radius: 14px; font-size: 0.9rem; word-wrap: break-word; }
+    .bubble.me { align-self: flex-end; background: var(--me); border-bottom-right-radius: 4px; }
+    .bubble.other { align-self: flex-start; background: #26334d; border-bottom-left-radius: 4px; }
+    .bubble img { width: 100%; max-width: 240px; border-radius: 10px; display: block; margin-bottom: 6px; object-fit: cover; }
+    .bubble .tm { font-size: 0.65rem; opacity: 0.7; text-align: right; margin-top: 3px; }
+    .chat-send { display: flex; gap: 6px; align-items: center; padding-top: 10px; border-top: 1px solid var(--border); }
+    .chat-send input[type="text"] { flex: 1; padding: 10px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); color: var(--text); outline: none; min-width: 0; }
+    .file-pill { background: var(--card); border: 1px solid var(--border); color: var(--accent); padding: 9px 10px; border-radius: 99px; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
+    .file-note { font-size: 0.72rem; color: #4ade80; margin-top: 4px; }
+
+    /* PENGATURAN */
+    .profile-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; text-align: center; margin-bottom: 14px; }
+    .avatar-lg { width: 78px; height: 78px; border-radius: 50%; background: var(--accent); color: #0b1120; font-size: 1.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; object-fit: cover; }
+
+    /* NAV 3 MENU */
+    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: var(--card); border-top: 1px solid var(--border); display: flex; z-index: 20; }
+    .bottom-nav button { flex: 1; padding: 12px 6px; border: none; background: transparent; color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .bottom-nav button.active { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <div class="screen">
+    <div class="topbar">
+      <h2 id="pageTitle">Beranda</h2>
+      <button class="btn-mini" id="btnOpenPost" onclick="togglePostModal(true)">+ Posting</button>
+    </div>
+
+    <div class="tab-page active" id="tabBeranda">
+      <div id="feedList"><p style="text-align:center;color:var(--muted);margin-top:30px;">Memuat postingan...</p></div>
+    </div>
+
+    <div class="tab-page" id="tabChat">
+      <div id="chatSearchView">
+        <div class="search-row">
+          <input type="text" id="searchQuery" placeholder="Cari Nama, Email, atau No. WA..." />
+          <button class="btn-mini" onclick="searchUsers()">Cari</button>
+        </div>
+        <div id="searchResults"></div>
+      </div>
+
+      <div class="chat-room" id="chatRoomView">
+        <div style="display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:6px;">
+          <button class="btn-mini" onclick="closeChatRoom()">← Kembali</button>
+          <div>
+            <div style="font-weight:700;font-size:0.95rem;" id="peerName">-</div>
+            <div style="font-size:0.72rem;color:var(--muted);" id="peerKontak">-</div>
+          </div>
+        </div>
+        <div class="chat-msgs" id="chatMsgs"></div>
+        <form class="chat-send" id="chatForm">
+          <label class="file-pill" for="chatFile">📷</label>
+          <input type="file" id="chatFile" accept="image/*" style="display:none;" onchange="updateChatFileNote()" />
+          <input type="text" id="chatInput" placeholder="Tulis pesan..." autocomplete="off" />
+          <button class="btn-mini" type="submit" id="btnSendChat">Kirim</button>
+        </form>
+        <div class="file-note" id="chatFileNote"></div>
+      </div>
+    </div>
+
+    <div class="tab-page" id="tabPengaturan">
+      <div class="profile-card">
+        <img id="myAvatarImg" class="avatar-lg" style="display:none;" />
+        <div id="myAvatarTxt" class="avatar-lg">T</div>
+        <h3 id="myProfileName">Tamu</h3>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:3px;" id="myProfileKontak">tamu-lokal</p>
+      </div>
+
+      <div class="profile-card" style="text-align:left;">
+        <div class="field">
+          <label>Nama Tampilan</label>
+          <input type="text" id="editNama" placeholder="Nama kamu" />
+        </div>
+        <div class="field">
+          <label>Email atau No. WA (opsional)</label>
+          <input type="text" id="editKontak" placeholder="0812... atau email" />
+        </div>
+        <div class="field">
+          <label>Foto Profil (opsional)</label>
+          <input type="file" id="editAvatar" accept="image/*" />
+        </div>
+        <button class="btn" onclick="saveProfile()">Simpan Profil</button>
+        <div class="status" id="profileStatus"></div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="active" data-tab="Beranda" onclick="openTab('Beranda')">🏠<span>Beranda</span></button>
+      <button data-tab="Chat" onclick="openTab('Chat')">💬<span>Chat</span></button>
+      <button data-tab="Pengaturan" onclick="openTab('Pengaturan')">⚙️<span>Pengaturan</span></button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="postModal">
+    <div class="modal">
+      <h3 style="margin-bottom:12px;">Buat Postingan Baru</h3>
+      <form id="postForm">
+        <div class="field">
+          <label>Pilih Foto atau Video</label>
+          <input type="file" id="postFile" accept="image/*,video/*" required />
+        </div>
+        <div class="field">
+          <label>Caption</label>
+          <textarea id="postCaption" rows="3" placeholder="Tulis caption..." required></textarea>
+        </div>
+        <div class="field">
+          <label>Privasi Postingan</label>
+          <select id="postPrivacy">
+            <option value="false">Publik (Semua orang bisa lihat)</option>
+            <option value="true">Privat (Hanya saya)</option>
+          </select>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="postAllowDownload" checked />
+          <span>Izinkan orang lain mengunduh foto/video ini</span>
+        </label>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button type="button" class="btn btn-outline" onclick="togglePostModal(false)">Batal</button>
+          <button type="submit" class="btn" id="btnSubmitPost">Posting</button>
+        </div>
+        <div class="status" id="postStatus"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://nzlphbjmpnjebovqkhou.supabase.co";
+    const SUPABASE_KEY = "GANTI_DENGAN_PUBLISHABLE_KEY_LENGKAP";
+    const BUCKET = "sosmed-media";
+    const hasSupabase = SUPABASE_URL.startsWith("http") && !SUPABASE_KEY.startsWith("GANTI_");
+    const db = hasSupabase ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+    const DEMO_USERS = [
+      { id: "u1", nama: "Putra", kontak: "0812000001", avatar_url: null },
+      { id: "u2", nama: "Saffa", kontak: "saffa@mail.com", avatar_url: null },
+      { id: "u3", nama: "Budi", kontak: "0812000003", avatar_url: null }
+    ];
+
+    let me = JSON.parse(localStorage.getItem("demo_sosmed_me")) || {
+      id: "local_" + (localStorage.getItem("demo_uid") || (() => { const x = Math.random().toString(36).slice(2, 8); localStorage.setItem("demo_uid", x); return x; })()),
+      nama: "Tamu",
+      kontak: "guest_" + (localStorage.getItem("demo_uid") || "1"),
+      avatar_url: null
+    };
+
+    let activePeer = null;
+    let chatSub = null;
+
+    function getLocalPosts() { return JSON.parse(localStorage.getItem("demo_posts") || "[]"); }
+    function setLocalPosts(v) { localStorage.setItem("demo_posts", JSON.stringify(v)); }
+    function getLocalMsgs() { return JSON.parse(localStorage.getItem("demo_msgs") || "[]"); }
+    function setLocalMsgs(v) { localStorage.setItem("demo_msgs", JSON.stringify(v)); }
+
+    function setStatus(id, text, isErr = false) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "status " + (isErr ? "err" : "ok");
+    }
+
+    function openTab(tabName) {
+      document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab" + tabName).classList.add("active");
+      document.querySelectorAll(".bottom-nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.getElementById("pageTitle").textContent = tabName;
+      document.getElementById("btnOpenPost").style.display = tabName === "Beranda" ? "inline-block" : "none";
+      if (tabName === "Beranda") loadFeed();
+      if (tabName === "Chat" && !activePeer) renderUserList(DEMO_USERS);
+      if (tabName === "Pengaturan") renderProfileUI();
+    }
+
+    function togglePostModal(show) {
+      document.getElementById("postModal").classList.toggle("active", show);
+      if (!show) setStatus("postStatus", "");
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadToStorage(folder, file) {
+      if (hasSupabase) {
+        const ext = file.name.split(".").pop();
+        const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+        const { error } = await db.storage.from(BUCKET).upload(path, file);
+        if (error) throw new Error(error.message);
+        return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+      }
+      if (file.type && file.type.startsWith("image/") && file.size <= 1500000) {
+        return await fileToDataUrl(file);
+      }
+      return URL.createObjectURL(file);
+    }
+
+    async function syncUserToSupabase() {
+      if (!hasSupabase) return;
+      await db.from("sosmed_users").upsert([{
+        kontak: me.kontak,
+        nama: me.nama,
+        avatar_url: me.avatar_url || null
+      }], { onConflict: "kontak" });
+    }
+
+    document.getElementById("postForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const file = document.getElementById("postFile").files[0];
+      const caption = document.getElementById("postCaption").value.trim();
+      const isPrivate = document.getElementById("postPrivacy").value === "true";
+      const allowDownload = document.getElementById("postAllowDownload").checked;
+      if (!file) return;
+
+      const btn = document.getElementById("btnSubmitPost");
+      btn.disabled = true;
+      setStatus("postStatus", "Mengunggah...");
+
+      try {
+        const media_url = await uploadToStorage("posts", file);
+        const media_type = file.type.startsWith("video") ? "video" : "image";
+        const newPost = {
+          id: "p_" + Date.now(),
+          user_kontak: me.kontak,
+          user_nama: me.nama,
+          media_url,
+          media_type,
+          caption,
+          is_private: isPrivate,
+          allow_download: allowDownload,
+          created_at: new Date().toISOString()
+        };
+
+        if (hasSupabase) {
+          const { error } = await db.from("sosmed_posts").insert([newPost]);
+          if (error) throw new Error(error.message);
+        } else {
+          const list = getLocalPosts();
+          list.unshift(newPost);
+          setLocalPosts(list);
+        }
+
+        document.getElementById("postForm").reset();
+        document.getElementById("postAllowDownload").checked = true;
+        togglePostModal(false);
+        loadFeed();
+      } catch (err) {
+        setStatus("postStatus", "Gagal upload: " + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function loadFeed() {
+      const box = document.getElementById("feedList");
+      let posts = [];
+      if (hasSupabase) {
+        const { data } = await db.from("sosmed_posts").select("*").order("created_at", { ascending: false });
+        posts = (data || []).filter(p => !p.is_private || p.user_kontak === me.kontak);
+      } else {
+        posts = getLocalPosts().filter(p => !p.is_private || p.user_kontak === me.kontak);
+      }
+
+      if (!posts.length) {
+        box.innerHTML = `<p style="text-align:center;color:var(--muted);margin-top:30px;">Belum ada postingan.</p>`;
+        return;
+      }
+
+      box.innerHTML = posts.map(p => {
+        const isOwner = p.user_kontak === me.kontak;
+        const canDownload = isOwner || p.allow_download !== false;
+        const protectAttr = canDownload ? "" : `class="post-media no-save" oncontextmenu="return false;" draggable="false" controlsList="nodownload"`;
+        const mediaTag = p.media_type === "video"
+          ? `<video ${canDownload ? 'class="post-media"' : protectAttr} src="${p.media_url}" controls playsinline></video>`
+          : `<img ${canDownload ? 'class="post-media"' : protectAttr} src="${p.media_url}" loading="lazy" />`;
+
+        return `
+          <div class="post-card">
+            <div class="post-head">
+              <div class="avatar-sm">${escapeHtml((p.user_nama || "T")[0].toUpperCase())}</div>
+              <div>
+                <div style="font-weight:700;font-size:0.9rem;">
+                  ${escapeHtml(p.user_nama)}
+                  ${p.is_private ? `<span class="badge badge-priv">🔒 Privat</span>` : ""}
+                </div>
+                <div class="post-time">${new Date(p.created_at).toLocaleString("id-ID")}</div>
+              </div>
+            </div>
+            ${mediaTag}
+            <div class="post-body">${escapeHtml(p.caption || "")}</div>
+            <div class="post-actions">
+              <div>${!canDownload ? `<span class="badge badge-nodl">🚫 Unduh dinonaktifkan</span>` : ""}</div>
+              ${canDownload ? `<button class="btn-dl" onclick="downloadMedia('${p.media_url}', 'post_${p.id}')">⬇ Unduh</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function downloadMedia(url, filename) {
+      try {
+        const res = await fetch(url);
+        const blob = await res.blob();
+        const ext = blob.type.split("/")[1] || "jpg";
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${filename}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(a.href);
+      } catch {
+        alert("Gagal mengunduh file.");
+      }
+    }
+
+    function renderUserList(users) {
+      const resBox = document.getElementById("searchResults");
+      if (!users.length) {
+        resBox.innerHTML = `<p style="text-align:center;color:var(--muted);margin-top:20px;">Pengguna tidak ditemukan.</p>`;
+        return;
+      }
+      resBox.innerHTML = users.map(u => `
+        <div class="user-item" onclick='openChatRoom(${JSON.stringify(u)})'>
+          <div class="avatar-sm">${escapeHtml((u.nama || u.kontak)[0].toUpperCase())}</div>
+          <div>
+            <div style="font-weight:700;">${escapeHtml(u.nama)}</div>
+            <div class="meta">${escapeHtml(u.kontak)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function searchUsers() {
+      const q = document.getElementById("searchQuery").value.trim().toLowerCase();
+      if (!q) return renderUserList(DEMO_USERS);
+      if (hasSupabase) {
+        const { data } = await db.from("sosmed_users").select("id, kontak, nama, avatar_url").or(`nama.ilike.%${q}%,kontak.ilike.%${q}%`);
+        renderUserList(data || []);
+      } else {
+        renderUserList(DEMO_USERS.filter(u => u.nama.toLowerCase().includes(q) || u.kontak.toLowerCase().includes(q)));
+      }
+    }
+
+    async function openChatRoom(peer) {
+      activePeer = peer;
+      document.getElementById("chatSearchView").style.display = "none";
+      document.getElementById("chatRoomView").classList.add("active");
+      document.getElementById("peerName").textContent = peer.nama;
+      document.getElementById("peerKontak").textContent = peer.kontak;
+      await loadChatMessages();
+      if (hasSupabase) subscribeChat();
+    }
+
+    function closeChatRoom() {
+      activePeer = null;
+      if (chatSub && db) db.removeChannel(chatSub);
+      document.getElementById("chatRoomView").classList.remove("active");
+      document.getElementById("chatSearchView").style.display = "block";
+      document.getElementById("chatFileNote").textContent = "";
+    }
+
+    function updateChatFileNote() {
+      const f = document.getElementById("chatFile").files[0];
+      document.getElementById("chatFileNote").textContent = f ? `Foto terpilih: ${f.name}` : "";
+    }
+
+    async function loadChatMessages() {
+      const box = document.getElementById("chatMsgs");
+      box.innerHTML = "";
+      let msgs = [];
+      if (hasSupabase) {
+        const { data } = await db.from("sosmed_messages").select("*").order("created_at", { ascending: true });
+        msgs = (data || []).filter(m =>
+          (m.sender_kontak === me.kontak && m.receiver_kontak === activePeer.kontak) ||
+          (m.sender_kontak === activePeer.kontak && m.receiver_kontak === me.kontak)
+        );
+      } else {
+        msgs = getLocalMsgs().filter(m =>
+          (m.sender_kontak === me.kontak && m.receiver_kontak === activePeer.kontak) ||
+          (m.sender_kontak === activePeer.kontak && m.receiver_kontak === me.kontak)
+        );
+      }
+      msgs.forEach(renderBubble);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderBubble(m) {
+      const box = document.getElementById("chatMsgs");
+      const isMe = m.sender_kontak === me.kontak;
+      const div = document.createElement("div");
+      div.className = "bubble " + (isMe ? "me" : "other");
+      const jam = new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      const imgHtml = m.media_url ? `<img src="${m.media_url}" loading="lazy" />` : "";
+      const txtHtml = m.pesan ? `<div>${escapeHtml(m.pesan)}</div>` : "";
+      div.innerHTML = `${imgHtml}${txtHtml}<div class="tm">${jam}</div>`;
+      box.appendChild(div);
+    }
+
+    function subscribeChat() {
+      if (chatSub) db.removeChannel(chatSub);
+      chatSub = db.channel("room_demo")
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "sosmed_messages" }, ({ new: m }) => {
+          if (!activePeer) return;
+          const match = (m.sender_kontak === me.kontak && m.receiver_kontak === activePeer.kontak) ||
+                        (m.sender_kontak === activePeer.kontak && m.receiver_kontak === me.kontak);
+          if (match) { renderBubble(m); const box = document.getElementById("chatMsgs"); box.scrollTop = box.scrollHeight; }
+        }).subscribe();
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activePeer) return;
+      const input = document.getElementById("chatInput");
+      const fileInput = document.getElementById("chatFile");
+      const pesan = input.value.trim();
+      const file = fileInput.files[0];
+      if (!pesan && !file) return;
+
+      const btn = document.getElementById("btnSendChat");
+      btn.disabled = true;
+
+      let media_url = null;
+      let media_type = null;
+      if (file) {
+        media_url = await uploadToStorage("chat", file);
+        media_type = "image";
+      }
+
+      const msg = {
+        sender_kontak: me.kontak,
+        receiver_kontak: activePeer.kontak,
+        pesan,
+        media_url,
+        media_type,
+        created_at: new Date().toISOString()
+      };
+
+      input.value = "";
+      fileInput.value = "";
+      document.getElementById("chatFileNote").textContent = "";
+
+      if (hasSupabase) {
+        await db.from("sosmed_messages").insert([msg]);
+      } else {
+        const list = getLocalMsgs();
+        list.push(msg);
+        setLocalMsgs(list);
+        renderBubble(msg);
+        const box = document.getElementById("chatMsgs");
+        box.scrollTop = box.scrollHeight;
+      }
+      btn.disabled = false;
+    });
+
+    function renderProfileUI() {
+      document.getElementById("myProfileName").textContent = me.nama;
+      document.getElementById("myProfileKontak").textContent = me.kontak;
+      document.getElementById("editNama").value = me.nama;
+      document.getElementById("editKontak").value = me.kontak;
+      const img = document.getElementById("myAvatarImg");
+      const txt = document.getElementById("myAvatarTxt");
+      if (me.avatar_url) { img.src = me.avatar_url; img.style.display = "block"; txt.style.display = "none"; }
+      else { img.style.display = "none"; txt.style.display = "flex"; txt.textContent = (me.nama || "T")[0].toUpperCase(); }
+    }
+
+    async function saveProfile() {
+      const nama = document.getElementById("editNama").value.trim() || "Tamu";
+      const kontak = document.getElementById("editKontak").value.trim() || me.kontak;
+      const file = document.getElementById("editAvatar").files[0];
+      if (file) me.avatar_url = await uploadToStorage("avatars", file);
+      me.nama = nama;
+      me.kontak = kontak;
+      localStorage.setItem("demo_sosmed_me", JSON.stringify(me));
+      await syncUserToSupabase();
+      renderProfileUI();
+      setStatus("profileStatus", "Profil tersimpan!");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    syncUserToSupabase();
+    loadFeed();
+  </script>
+</body>
+</html>
