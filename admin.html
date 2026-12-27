@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Panel - Sosmed Web</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root { --bg:#0b1120; --card:#151e32; --border:#26334d; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --danger:#ef4444; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,sans-serif; }
@@ -21,18 +20,17 @@
     .breadcrumb { font-size:0.85rem; color:var(--muted); margin-bottom:14px; }
 
     .home-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; }
-    .menu-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:26px 20px; text-align:left; cursor:pointer; transition:0.15s; color:var(--text); }
-    .menu-card:hover { border-color:var(--accent); transform:translateY(-2px); }
+    .menu-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:26px 20px; text-align:left; cursor:pointer; color:var(--text); }
+    .menu-card:hover { border-color:var(--accent); }
     .menu-card .ico { font-size:1.8rem; margin-bottom:10px; }
     .menu-card h2 { font-size:1.15rem; margin-bottom:4px; }
     .menu-card p { font-size:0.84rem; color:var(--muted); }
 
     .list-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:10px; }
     .item-btn { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px; text-align:left; cursor:pointer; color:var(--text); display:flex; justify-content:space-between; align-items:center; gap:10px; }
-    .item-btn:hover { border-color:var(--accent); }
     .item-btn .sub { font-size:0.74rem; color:var(--muted); margin-top:2px; font-family:monospace; word-break:break-all; }
     .player-left { display:flex; align-items:center; gap:12px; min-width:0; }
-    .player-avatar { width:42px; height:42px; border-radius:50%; object-fit:cover; flex-shrink:0; background:rgba(56,189,248,0.18); color:var(--accent); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.95rem; }
+    .player-avatar { width:42px; height:42px; border-radius:50%; object-fit:cover; flex-shrink:0; background:rgba(56,189,248,0.18); color:var(--accent); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-weight:700; }
 
     .mode-tabs { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
     .mode-btn { padding:8px 14px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-weight:700; font-size:0.84rem; cursor:pointer; }
@@ -43,9 +41,6 @@
     .media-card img, .media-card video { width:100%; height:220px; object-fit:cover; background:#000; display:block; }
     .media-body { padding:12px; font-size:0.85rem; }
     .meta { font-size:0.74rem; color:var(--muted); margin-top:4px; }
-    .badge { display:inline-block; font-size:0.7rem; padding:2px 7px; border-radius:6px; margin-top:6px; margin-right:4px; }
-    .badge-priv { background:rgba(239,68,68,0.2); color:#f87171; }
-    .badge-pub { background:rgba(56,189,248,0.15); color:var(--accent); }
     .actions { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
     .btn-dl { background:rgba(56,189,248,0.15); color:var(--accent); border:1px solid rgba(56,189,248,0.4); padding:5px 10px; border-radius:7px; font-size:0.76rem; cursor:pointer; }
     .btn-del { background:var(--danger); color:#fff; border:none; padding:5px 10px; border-radius:7px; font-size:0.76rem; cursor:pointer; }
@@ -59,7 +54,7 @@
     <h2>Login Admin</h2>
     <input type="email" id="adminEmail" placeholder="Email akun admin" />
     <input type="password" id="adminPass" placeholder="Password admin" />
-    <button style="width:100%;" onclick="unlock()">Masuk</button>
+    <button style="width:100%;" id="btnAdminLogin">Masuk</button>
     <p id="err" style="color:#f87171;font-size:0.82rem;margin-top:8px;"></p>
   </div>
 
@@ -67,64 +62,76 @@
     <div class="topbar">
       <h1>Panel Admin</h1>
       <div class="nav-bar">
-        <button class="btn-back" id="btnBack" style="display:none;" onclick="goBack()">← Kembali</button>
-        <button class="btn-back" onclick="goHome()">Menu Awal</button>
-        <button class="btn-ref" onclick="refreshCurrent()">Refresh</button>
+        <button class="btn-back" id="btnBack" style="display:none;">← Kembali</button>
+        <button class="btn-back" id="btnHome">Menu Awal</button>
+        <button class="btn-ref" id="btnRefresh">Refresh</button>
       </div>
     </div>
     <div class="breadcrumb" id="breadcrumb">Menu Utama</div>
     <div id="viewArea"></div>
   </div>
 
-  <script>
-    const SUPABASE_URL = "https://nzlphbjmpnjebovqkhou.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_7xKpMHAgQrGH83AGeFv9ug_bbUMGetC";
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import { getFirestore, getDocs, deleteDoc, doc, collection, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB02663qC0glKS9NAbIN0AOzevELDOoYG4",
+      authDomain: "absensi-sekolah-4010c.firebaseapp.com",
+      projectId: "absensi-sekolah-4010c",
+      storageBucket: "absensi-sekolah-4010c.firebasestorage.app",
+      messagingSenderId: "444617653794",
+      appId: "1:444617653794:web:8a62d440acd3f64f20547b"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
     let state = { view: "home", selectedUser: null, selectedPeer: null, chatMode: "chat" };
     let historyStack = [];
-    let cachePosts = [], cacheMsgs = [], cacheUsers = [];
+    let cacheUsers = [], cachePosts = [], cacheMsgs = [];
 
-    async function unlock() {
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    document.getElementById("btnAdminLogin").onclick = async () => {
       const email = document.getElementById("adminEmail").value.trim();
       const password = document.getElementById("adminPass").value;
-      const { error } = await db.auth.signInWithPassword({ email, password });
-      if (error) { document.getElementById("err").textContent = error.message; return; }
-      document.getElementById("lockScreen").style.display = "none";
-      document.getElementById("panel").style.display = "block";
-      refreshCurrent();
-    }
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        document.getElementById("lockScreen").style.display = "none";
+        document.getElementById("panel").style.display = "block";
+        await refreshCurrent();
+      } catch (err) {
+        document.getElementById("err").textContent = err.message;
+      }
+    };
+
+    document.getElementById("btnBack").onclick = () => { state = historyStack.pop() || { view: "home", selectedUser: null, selectedPeer: null, chatMode: "chat" }; renderView(); };
+    document.getElementById("btnHome").onclick = () => { historyStack = []; state = { view: "home", selectedUser: null, selectedPeer: null, chatMode: "chat" }; renderView(); };
+    document.getElementById("btnRefresh").onclick = refreshCurrent;
 
     async function fetchAllData() {
-      const [uRes, pRes, mRes] = await Promise.all([
-        db.from("sosmed_users").select("auth_id, kontak, nama, avatar_url"),
-        db.from("sosmed_posts").select("*").order("created_at", { ascending: false }),
-        db.from("sosmed_messages").select("*").order("created_at", { ascending: false })
+      const [uSnap, pSnap, mSnap] = await Promise.all([
+        getDocs(collection(db, "users")),
+        getDocs(query(collection(db, "posts"), orderBy("created_at", "desc"))),
+        getDocs(query(collection(db, "messages"), orderBy("created_at", "desc")))
       ]);
-      cacheUsers = uRes.data || [];
-      cachePosts = pRes.data || [];
-      cacheMsgs = mRes.data || [];
+      cacheUsers = uSnap.docs.map(d => d.data());
+      cachePosts = pSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      cacheMsgs = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
     }
+
+    async function refreshCurrent() { await fetchAllData(); renderView(); }
+    function navigate(next) { historyStack.push(JSON.parse(JSON.stringify(state))); state = { ...state, ...next }; renderView(); }
 
     function getPlayerList() {
       const map = new Map();
-      const upsert = (id, nama, kontak, avatar_url = null) => {
-        const key = String(id || kontak || "").trim();
-        if (!key) return;
-        const prev = map.get(key);
-        map.set(key, {
-          id: key,
-          nama: (nama || prev?.nama || kontak || key).trim(),
-          kontak: kontak || prev?.kontak || key,
-          avatar_url: avatar_url || prev?.avatar_url || null
-        });
-      };
-      cacheUsers.forEach(u => upsert(u.auth_id || u.kontak, u.nama, u.kontak, u.avatar_url));
-      cachePosts.forEach(p => upsert(p.author_id || p.user_kontak, p.user_nama, p.user_kontak, null));
-      cacheMsgs.forEach(m => {
-        upsert(m.sender_id || m.sender_kontak, m.sender_kontak, m.sender_kontak, null);
-        upsert(m.receiver_id || m.receiver_kontak, m.receiver_kontak, m.receiver_kontak, null);
-      });
+      cacheUsers.forEach(u => map.set(u.uid, { uid: u.uid, nama: u.nama || u.email, email: u.email, avatar_url: u.avatar_url || null }));
+      cachePosts.forEach(p => { if (!map.has(p.author_id)) map.set(p.author_id, { uid: p.author_id, nama: p.author_name || p.author_id, email: p.author_email || "" }); });
       return Array.from(map.values());
     }
 
@@ -133,98 +140,102 @@
       return `<div class="player-avatar">${esc((u.nama || "?")[0].toUpperCase())}</div>`;
     }
 
-    function navigate(nextState) { historyStack.push(JSON.parse(JSON.stringify(state))); state = { ...state, ...nextState }; renderView(); }
-    function goBack() { state = historyStack.pop() || { view: "home", selectedUser: null, selectedPeer: null, chatMode: "chat" }; renderView(); }
-    function goHome() { historyStack = []; state = { view: "home", selectedUser: null, selectedPeer: null, chatMode: "chat" }; renderView(); }
-    async function refreshCurrent() { await fetchAllData(); renderView(); }
-
     function renderView() {
       const area = document.getElementById("viewArea");
       const crumb = document.getElementById("breadcrumb");
       document.getElementById("btnBack").style.display = state.view === "home" ? "none" : "inline-block";
       const players = getPlayerList();
+      area.innerHTML = "";
 
       if (state.view === "home") {
         crumb.textContent = "Menu Utama";
         area.innerHTML = `
           <div class="home-grid">
-            <button class="menu-card" onclick="navigate({ view: 'posts_users' })">
-              <div class="ico">🖼️</div>
-              <h2>Postingan</h2>
-              <p>Lihat daftar akun lalu buka media yang diposting.</p>
-            </button>
-            <button class="menu-card" onclick="navigate({ view: 'chat_users' })">
-              <div class="ico">💬</div>
-              <h2>Chat Pribadi</h2>
-              <p>Pilih akun → lawan bicara → Chattan atau Media, plus Semua Chat.</p>
-            </button>
+            <button class="menu-card" id="goPosts"><div class="ico">🖼️</div><h2>Postingan</h2><p>Lihat daftar akun lalu buka media yang diposting.</p></button>
+            <button class="menu-card" id="goChats"><div class="ico">💬</div><h2>Chat Pribadi</h2><p>Pilih akun → lawan bicara → Chattan atau Media, plus Semua Chat.</p></button>
           </div>
         `;
+        document.getElementById("goPosts").onclick = () => navigate({ view: "posts_users" });
+        document.getElementById("goChats").onclick = () => navigate({ view: "chat_users" });
         return;
       }
 
       if (state.view === "posts_users") {
         crumb.textContent = "Menu Utama > Postingan > Pilih Akun";
-        area.innerHTML = `<div class="list-grid">` + players.map(u => {
-          const count = cachePosts.filter(p => (p.author_id || p.user_kontak) === u.id).length;
-          return `
-            <button class="item-btn" onclick='navigate({ view: "posts_media", selectedUser: ${JSON.stringify(u)} })'>
-              <div class="player-left">${renderAvatar(u)}<div><div style="font-weight:700;">${esc(u.nama)}</div><div class="sub">${count} postingan</div></div></div>
-              <span>→</span>
-            </button>
-          `;
-        }).join("") + `</div>`;
+        const grid = document.createElement("div");
+        grid.className = "list-grid";
+        players.forEach(u => {
+          const count = cachePosts.filter(p => p.author_id === u.uid).length;
+          const btn = document.createElement("button");
+          btn.className = "item-btn";
+          btn.innerHTML = `<div class="player-left">${renderAvatar(u)}<div><div style="font-weight:700;">${esc(u.nama)}</div><div class="sub">${count} postingan</div></div></div><span>→</span>`;
+          btn.onclick = () => navigate({ view: "posts_media", selectedUser: u });
+          grid.appendChild(btn);
+        });
+        area.appendChild(grid);
         return;
       }
 
       if (state.view === "posts_media") {
         const u = state.selectedUser;
         crumb.textContent = `Menu Utama > Postingan > ${u.nama}`;
-        const items = cachePosts.filter(p => (p.author_id || p.user_kontak) === u.id);
-        if (!items.length) return (area.innerHTML = `<div class="empty">Belum ada postingan.</div>`);
-        area.innerHTML = `<div class="media-grid">` + items.map(p => `
-          <div class="media-card">
+        const items = cachePosts.filter(p => p.author_id === u.uid);
+        if (!items.length) { area.innerHTML = `<div class="empty">Belum ada postingan.</div>`; return; }
+        const grid = document.createElement("div");
+        grid.className = "media-grid";
+        items.forEach(p => {
+          const card = document.createElement("div");
+          card.className = "media-card";
+          card.innerHTML = `
             ${p.media_type === "video" ? `<video src="${p.media_url}" controls playsinline></video>` : `<img src="${p.media_url}" loading="lazy" />`}
             <div class="media-body">
               <div>${esc(p.caption || "(Tanpa caption)")}</div>
               <div class="meta">${new Date(p.created_at).toLocaleString("id-ID")}</div>
-              <span class="badge ${p.is_private ? "badge-priv" : "badge-pub"}">${p.is_private ? "🔒 Privat" : "Publik"}</span>
               <div class="actions">
-                ${p.media_url ? `<button class="btn-dl" onclick="downloadMedia('${p.media_url}', 'post_${p.id}')">Unduh</button>` : ""}
-                <button class="btn-del" onclick="delPost('${p.id}')">Hapus</button>
+                <button class="btn-del" data-del="${p.id}">Hapus</button>
               </div>
             </div>
-          </div>
-        `).join("") + `</div>`;
+          `;
+          card.querySelector("[data-del]").onclick = async () => {
+            if (!confirm("Hapus postingan ini?")) return;
+            await deleteDoc(doc(db, "posts", p.id));
+            await refreshCurrent();
+          };
+          grid.appendChild(card);
+        });
+        area.appendChild(grid);
         return;
       }
 
       if (state.view === "chat_users") {
         crumb.textContent = "Menu Utama > Chat Pribadi > Pilih Akun";
-        const allCard = `
-          <button class="item-btn" style="border-color:var(--accent);margin-bottom:12px;width:100%;" onclick="navigate({ view: 'chat_all' })">
-            <div><div style="font-weight:700;">📡 Semua Chat Orang</div><div class="sub">${cacheMsgs.length} pesan</div></div>
-            <span>→</span>
-          </button>
-        `;
-        area.innerHTML = allCard + `<div class="list-grid">` + players.map(u => {
-          const peers = getChatPeersFor(u.id);
-          return `
-            <button class="item-btn" onclick='navigate({ view: "chat_threads", selectedUser: ${JSON.stringify(u)} })'>
-              <div class="player-left">${renderAvatar(u)}<div><div style="font-weight:700;">${esc(u.nama)}</div><div class="sub">${peers.length} lawan chat</div></div></div>
-              <span>→</span>
-            </button>
-          `;
-        }).join("") + `</div>`;
+        const allBtn = document.createElement("button");
+        allBtn.className = "item-btn";
+        allBtn.style.cssText = "border-color:var(--accent);margin-bottom:12px;width:100%;";
+        allBtn.innerHTML = `<div><div style="font-weight:700;">📡 Semua Chat Orang</div><div class="sub">${cacheMsgs.length} pesan</div></div><span>→</span>`;
+        allBtn.onclick = () => navigate({ view: "chat_all" });
+        area.appendChild(allBtn);
+
+        const grid = document.createElement("div");
+        grid.className = "list-grid";
+        players.forEach(u => {
+          const peers = getChatPeersFor(u.uid);
+          const btn = document.createElement("button");
+          btn.className = "item-btn";
+          btn.innerHTML = `<div class="player-left">${renderAvatar(u)}<div><div style="font-weight:700;">${esc(u.nama)}</div><div class="sub">${peers.length} lawan chat</div></div></div><span>→</span>`;
+          btn.onclick = () => navigate({ view: "chat_threads", selectedUser: u });
+          grid.appendChild(btn);
+        });
+        area.appendChild(grid);
         return;
       }
 
       if (state.view === "chat_all") {
         crumb.textContent = "Menu Utama > Chat Pribadi > Semua Chat Orang";
-        if (!cacheMsgs.length) return (area.innerHTML = `<div class="empty">Belum ada pesan.</div>`);
+        if (!cacheMsgs.length) { area.innerHTML = `<div class="empty">Belum ada pesan.</div>`; return; }
         area.innerHTML = cacheMsgs.map(m => `
           <div class="msg-box">
-            <div style="font-weight:700;font-size:0.84rem;">${esc(m.sender_kontak || m.sender_id)} → ${esc(m.receiver_kontak || m.receiver_id)}</div>
+            <div style="font-weight:700;font-size:0.84rem;">${esc(m.sender_name || m.sender_id)} → ${esc(m.receiver_name || m.receiver_id)}</div>
             ${m.pesan ? `<div style="margin-top:4px;">${esc(m.pesan)}</div>` : ""}
             ${m.media_url ? `<img src="${m.media_url}" loading="lazy" />` : ""}
             <div class="meta">${new Date(m.created_at).toLocaleString("id-ID")}</div>
@@ -236,17 +247,19 @@
       if (state.view === "chat_threads") {
         const u = state.selectedUser;
         crumb.textContent = `Menu Utama > Chat Pribadi > ${u.nama} > Lawan Bicara`;
-        const peers = getChatPeersFor(u.id);
-        if (!peers.length) return (area.innerHTML = `<div class="empty">Belum ada chat.</div>`);
-        area.innerHTML = `<div class="list-grid">` + peers.map(peer => {
-          const pair = getPairMessages(u.id, peer.id);
-          return `
-            <button class="item-btn" onclick='navigate({ view: "chat_detail", selectedPeer: ${JSON.stringify(peer)}, chatMode: "chat" })'>
-              <div><div style="font-weight:700;">${esc(u.nama)} ↔ ${esc(peer.nama)}</div><div class="sub">${pair.length} pesan</div></div>
-              <span>→</span>
-            </button>
-          `;
-        }).join("") + `</div>`;
+        const peers = getChatPeersFor(u.uid);
+        if (!peers.length) { area.innerHTML = `<div class="empty">Belum ada chat.</div>`; return; }
+        const grid = document.createElement("div");
+        grid.className = "list-grid";
+        peers.forEach(peer => {
+          const pair = getPairMessages(u.uid, peer.uid);
+          const btn = document.createElement("button");
+          btn.className = "item-btn";
+          btn.innerHTML = `<div><div style="font-weight:700;">${esc(u.nama)} ↔ ${esc(peer.nama)}</div><div class="sub">${pair.length} pesan</div></div><span>→</span>`;
+          btn.onclick = () => navigate({ view: "chat_detail", selectedPeer: peer, chatMode: "chat" });
+          grid.appendChild(btn);
+        });
+        area.appendChild(grid);
         return;
       }
 
@@ -255,23 +268,29 @@
         const peer = state.selectedPeer;
         const mode = state.chatMode || "chat";
         crumb.textContent = `Menu Utama > Chat Pribadi > ${u.nama} > ${peer.nama}`;
-        const tabs = `
-          <div class="mode-tabs">
-            <button class="mode-btn ${mode === "chat" ? "active" : ""}" onclick="state.chatMode='chat';renderView();">💬 Chattan</button>
-            <button class="mode-btn ${mode === "media" ? "active" : ""}" onclick="state.chatMode='media';renderView();">🖼️ Media</button>
-          </div>
+
+        const tabs = document.createElement("div");
+        tabs.className = "mode-tabs";
+        tabs.innerHTML = `
+          <button class="mode-btn ${mode === "chat" ? "active" : ""}" id="modeChat">💬 Chattan</button>
+          <button class="mode-btn ${mode === "media" ? "active" : ""}" id="modeMedia">🖼️ Media</button>
         `;
-        const msgs = getPairMessages(u.id, peer.id).slice().reverse();
+        area.appendChild(tabs);
+        tabs.querySelector("#modeChat").onclick = () => { state.chatMode = "chat"; renderView(); };
+        tabs.querySelector("#modeMedia").onclick = () => { state.chatMode = "media"; renderView(); };
+
+        const msgs = getPairMessages(u.uid, peer.uid).slice().reverse();
         if (mode === "media") {
           const mediaMsgs = msgs.filter(m => m.media_url);
-          area.innerHTML = tabs + (mediaMsgs.length ? `<div class="media-grid">` + mediaMsgs.map(m => `
+          if (!mediaMsgs.length) { area.insertAdjacentHTML("beforeend", `<div class="empty">Tidak ada media.</div>`); return; }
+          area.insertAdjacentHTML("beforeend", `<div class="media-grid">` + mediaMsgs.map(m => `
             <div class="media-card"><img src="${m.media_url}" loading="lazy" /><div class="media-body"><div class="meta">${new Date(m.created_at).toLocaleString("id-ID")}</div></div></div>
-          `).join("") + `</div>` : `<div class="empty">Tidak ada media.</div>`);
+          `).join("") + `</div>`);
           return;
         }
-        area.innerHTML = tabs + (msgs.length ? msgs.map(m => `
+        area.insertAdjacentHTML("beforeend", msgs.length ? msgs.map(m => `
           <div class="msg-box">
-            <div style="font-weight:700;font-size:0.84rem;">${esc(m.sender_kontak || m.sender_id)} → ${esc(m.receiver_kontak || m.receiver_id)}</div>
+            <div style="font-weight:700;font-size:0.84rem;">${esc(m.sender_name || m.sender_id)} → ${esc(m.receiver_name || m.receiver_id)}</div>
             ${m.pesan ? `<div style="margin-top:4px;">${esc(m.pesan)}</div>` : ""}
             ${m.media_url ? `<img src="${m.media_url}" loading="lazy" />` : ""}
             <div class="meta">${new Date(m.created_at).toLocaleString("id-ID")}</div>
@@ -280,49 +299,18 @@
       }
     }
 
-    function getChatPeersFor(id) {
-      const map = new Map(getPlayerList().map(p => [p.id, p]));
+    function getChatPeersFor(uid) {
+      const map = new Map(getPlayerList().map(p => [p.uid, p]));
       const peers = new Set();
       cacheMsgs.forEach(m => {
-        const s = m.sender_id || m.sender_kontak;
-        const r = m.receiver_id || m.receiver_kontak;
-        if (s === id && r) peers.add(r);
-        if (r === id && s) peers.add(s);
+        if (m.sender_id === uid && m.receiver_id) peers.add(m.receiver_id);
+        if (m.receiver_id === uid && m.sender_id) peers.add(m.sender_id);
       });
-      return Array.from(peers).map(k => map.get(k) || { id: k, nama: k, kontak: k });
+      return Array.from(peers).map(k => map.get(k) || { uid: k, nama: k });
     }
 
     function getPairMessages(a, b) {
-      return cacheMsgs.filter(m => {
-        const s = m.sender_id || m.sender_kontak;
-        const r = m.receiver_id || m.receiver_kontak;
-        return (s === a && r === b) || (s === b && r === a);
-      });
-    }
-
-    async function downloadMedia(url, filename) {
-      try {
-        const res = await fetch(url);
-        const blob = await res.blob();
-        const ext = blob.type.split("/")[1] || "jpg";
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `${filename}.${ext}`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(a.href);
-      } catch { alert("Gagal mengunduh file."); }
-    }
-
-    async function delPost(id) {
-      if (!confirm("Hapus postingan ini?")) return;
-      await db.from("sosmed_posts").delete().eq("id", id);
-      await refreshCurrent();
-    }
-
-    function esc(s) {
-      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+      return cacheMsgs.filter(m => (m.sender_id === a && m.receiver_id === b) || (m.sender_id === b && m.receiver_id === a));
     }
   </script>
 </body>
