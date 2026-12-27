@@ -49,7 +49,7 @@
     }
     .btn { width: 100%; padding: 11px; border: none; border-radius: 10px; background: var(--accent); color: #0b1120; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .status { font-size: 0.82rem; text-align: center; margin-top: 8px; min-height: 18px; }
+    .status { font-size: 0.82rem; text-align: center; margin-top: 8px; min-height: 18px; word-break: break-word; }
     .err { color: #f87171; } .ok { color: #4ade80; }
 
     /* CHAT */
@@ -187,7 +187,7 @@
 
   <script>
     const SUPABASE_URL = "https://nzlphbjmpnjebovqkhou.supabase.co";
-    const SUPABASE_KEY = "GANTI_DENGAN_PUBLISHABLE_KEY_LENGKAP";
+    const SUPABASE_KEY = "sb_publishable_7xKpMHAgQrGH83AGeFv9ug_bbUMGetC";
     const BUCKET = "sosmed-media";
     const hasSupabase = SUPABASE_URL.startsWith("http") && !SUPABASE_KEY.startsWith("GANTI_");
     const db = hasSupabase ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
@@ -226,7 +226,7 @@
       document.getElementById("pageTitle").textContent = tabName;
       document.getElementById("btnOpenPost").style.display = tabName === "Beranda" ? "inline-block" : "none";
       if (tabName === "Beranda") loadFeed();
-      if (tabName === "Chat" && !activePeer) renderUserList(DEMO_USERS);
+      if (tabName === "Chat" && !activePeer) searchUsers();
       if (tabName === "Pengaturan") renderProfileUI();
     }
 
@@ -259,12 +259,14 @@
     }
 
     async function syncUserToSupabase() {
-      if (!hasSupabase) return;
-      await db.from("sosmed_users").upsert([{
+      if (!hasSupabase) return { error: null };
+      const { error } = await db.from("sosmed_users").upsert([{
         kontak: me.kontak,
         nama: me.nama,
         avatar_url: me.avatar_url || null
       }], { onConflict: "kontak" });
+      if (error) console.error("Sync user error:", error.message);
+      return { error };
     }
 
     document.getElementById("postForm").addEventListener("submit", async (e) => {
@@ -387,7 +389,7 @@
         <div class="user-item" onclick='openChatRoom(${JSON.stringify(u)})'>
           <div class="avatar-sm">${escapeHtml((u.nama || u.kontak)[0].toUpperCase())}</div>
           <div>
-            <div style="font-weight:700;">${escapeHtml(u.nama)}</div>
+            <div style="font-weight:700;">${escapeHtml(u.nama || u.kontak)}</div>
             <div class="meta">${escapeHtml(u.kontak)}</div>
           </div>
         </div>
@@ -396,20 +398,35 @@
 
     async function searchUsers() {
       const q = document.getElementById("searchQuery").value.trim().toLowerCase();
-      if (!q) return renderUserList(DEMO_USERS);
-      if (hasSupabase) {
-        const { data } = await db.from("sosmed_users").select("id, kontak, nama, avatar_url").or(`nama.ilike.%${q}%,kontak.ilike.%${q}%`);
-        renderUserList(data || []);
-      } else {
-        renderUserList(DEMO_USERS.filter(u => u.nama.toLowerCase().includes(q) || u.kontak.toLowerCase().includes(q)));
+      const demoMatch = DEMO_USERS.filter(u =>
+        !q || u.nama.toLowerCase().includes(q) || u.kontak.toLowerCase().includes(q)
+      );
+
+      if (!hasSupabase) return renderUserList(demoMatch);
+
+      let query = db.from("sosmed_users").select("id, kontak, nama, avatar_url");
+      if (q) {
+        query = query.or(`nama.ilike.%${q}%,kontak.ilike.%${q}%`);
       }
+      const { data, error } = await query;
+
+      if (error) {
+        console.error("Search error:", error.message);
+        return renderUserList(demoMatch);
+      }
+
+      const map = new Map();
+      [...demoMatch, ...(data || [])].forEach(u => {
+        if (u && u.kontak) map.set(u.kontak.toLowerCase(), u);
+      });
+      renderUserList(Array.from(map.values()));
     }
 
     async function openChatRoom(peer) {
       activePeer = peer;
       document.getElementById("chatSearchView").style.display = "none";
       document.getElementById("chatRoomView").classList.add("active");
-      document.getElementById("peerName").textContent = peer.nama;
+      document.getElementById("peerName").textContent = peer.nama || peer.kontak;
       document.getElementById("peerKontak").textContent = peer.kontak;
       await loadChatMessages();
       if (hasSupabase) subscribeChat();
@@ -531,13 +548,21 @@
       const nama = document.getElementById("editNama").value.trim() || "Tamu";
       const kontak = document.getElementById("editKontak").value.trim() || me.kontak;
       const file = document.getElementById("editAvatar").files[0];
-      if (file) me.avatar_url = await uploadToStorage("avatars", file);
-      me.nama = nama;
-      me.kontak = kontak;
-      localStorage.setItem("demo_sosmed_me", JSON.stringify(me));
-      await syncUserToSupabase();
-      renderProfileUI();
-      setStatus("profileStatus", "Profil tersimpan!");
+      setStatus("profileStatus", "Menyimpan...");
+      try {
+        if (file) me.avatar_url = await uploadToStorage("avatars", file);
+        me.nama = nama;
+        me.kontak = kontak;
+        localStorage.setItem("demo_sosmed_me", JSON.stringify(me));
+        if (hasSupabase) {
+          const { error } = await syncUserToSupabase();
+          if (error) throw new Error(error.message);
+        }
+        renderProfileUI();
+        setStatus("profileStatus", "Profil tersimpan!");
+      } catch (err) {
+        setStatus("profileStatus", "Gagal simpan: " + err.message, true);
+      }
     }
 
     function escapeHtml(s) {
