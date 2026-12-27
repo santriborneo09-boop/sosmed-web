@@ -196,6 +196,15 @@
     const hasSupabase = SUPABASE_URL.startsWith("http") && !SUPABASE_KEY.startsWith("GANTI_");
     const db = hasSupabase ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
+    function createUuid() {
+      if (crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+        const r = (Math.random() * 16) | 0;
+        const v = c === "x" ? r : (r & 0x3) | 0x8;
+        return v.toString(16);
+      });
+    }
+
     const savedId = localStorage.getItem("demo_uid") || ("guest_" + Math.random().toString(36).slice(2, 8));
     localStorage.setItem("demo_uid", savedId);
 
@@ -294,7 +303,7 @@
         const media_url = await uploadToStorage("posts", file);
         const media_type = file.type.startsWith("video") ? "video" : "image";
         const newPost = {
-          id: "p_" + Date.now(),
+          id: createUuid(),
           user_kontak: me.kontak,
           user_nama: me.nama,
           media_url,
@@ -513,6 +522,7 @@
       }
 
       const msg = {
+        id: createUuid(),
         sender_kontak: me.kontak,
         receiver_kontak: activePeer.kontak,
         pesan,
