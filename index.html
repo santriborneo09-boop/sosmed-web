@@ -20,14 +20,18 @@
     .tab-page { display: none; flex: 1; overflow-y: auto; padding: 14px 14px 82px; }
     .tab-page.active { display: block; }
 
+    /* BERANDA */
     .post-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 14px; }
     .post-head { padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
     .avatar-sm { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #0b1120; font-weight: 700; display: flex; align-items: center; justify-content: center; object-fit: cover; flex-shrink: 0; }
     .post-media { width: 100%; max-height: 420px; object-fit: cover; background: #000; display: block; }
     .post-body { padding: 10px 12px; font-size: 0.9rem; line-height: 1.4; }
     .post-time { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
-    .post-actions { display: flex; justify-content: space-between; align-items: center; padding: 0 12px 10px; gap: 8px; }
+    .post-actions { display: flex; justify-content: space-between; align-items: center; padding: 0 12px 10px; gap: 8px; flex-wrap: wrap; }
+    .action-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .btn-mini { padding: 7px 12px; border: none; border-radius: 8px; background: var(--accent); color: #0b1120; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .btn-act { background: rgba(148, 163, 184, 0.14); color: var(--text); border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .btn-act.liked { background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
     .btn-dl { background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.4); padding: 5px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
     .badge { font-size: 0.7rem; padding: 2px 7px; border-radius: 6px; margin-left: 6px; font-weight: 600; }
     .badge-priv { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
@@ -36,6 +40,15 @@
     .check-row input { width: auto; accent-color: var(--accent); }
     .no-save { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
+    .comment-box { border-top: 1px solid var(--border); padding: 10px 12px; background: rgba(11, 17, 32, 0.45); display: none; }
+    .comment-box.active { display: block; }
+    .comment-list { max-height: 170px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .comment-item { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px; font-size: 0.8rem; }
+    .comment-meta { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+    .comment-form { display: flex; gap: 6px; }
+    .comment-form input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.82rem; outline: none; }
+
+    /* MODAL */
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-bg.active { display: flex; }
     .modal { width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
@@ -50,12 +63,14 @@
     .status { font-size: 0.82rem; text-align: center; margin-top: 8px; min-height: 18px; word-break: break-word; }
     .err { color: #f87171; } .ok { color: #4ade80; }
 
+    /* CHAT */
     .id-banner { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .id-code { font-family: monospace; font-size: 0.85rem; color: var(--accent); word-break: break-all; }
     .search-row { display: flex; gap: 8px; margin-bottom: 14px; }
     .search-row input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); outline: none; }
     .user-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; cursor: pointer; }
     .user-item .meta { font-size: 0.76rem; color: var(--muted); font-family: monospace; }
+    .unread-badge { background: var(--danger); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-left: auto; }
     .chat-room { display: none; flex-direction: column; height: calc(100dvh - 125px); }
     .chat-room.active { display: flex; }
     .chat-msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
@@ -69,12 +84,15 @@
     .file-pill { background: var(--card); border: 1px solid var(--border); color: var(--accent); padding: 9px 10px; border-radius: 99px; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
     .file-note { font-size: 0.72rem; color: #4ade80; margin-top: 4px; }
 
+    /* PENGATURAN */
     .profile-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; text-align: center; margin-bottom: 14px; }
     .avatar-lg { width: 78px; height: 78px; border-radius: 50%; background: var(--accent); color: #0b1120; font-size: 1.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; object-fit: cover; }
 
+    /* NAV 3 MENU */
     .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: var(--card); border-top: 1px solid var(--border); display: flex; z-index: 20; }
-    .bottom-nav button { flex: 1; padding: 12px 6px; border: none; background: transparent; color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .bottom-nav button { position: relative; flex: 1; padding: 12px 6px; border: none; background: transparent; color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
     .bottom-nav button.active { color: var(--accent); }
+    .nav-dot { position: absolute; top: 6px; right: 24%; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 0.65rem; font-weight: 700; display: none; align-items: center; justify-content: center; }
   </style>
 </head>
 <body>
@@ -152,7 +170,7 @@
 
     <div class="bottom-nav">
       <button class="active" data-tab="Beranda" onclick="openTab('Beranda')">🏠<span>Beranda</span></button>
-      <button data-tab="Chat" onclick="openTab('Chat')">💬<span>Chat</span></button>
+      <button data-tab="Chat" onclick="openTab('Chat')">💬<span>Chat</span><span class="nav-dot" id="navChatDot"></span></button>
       <button data-tab="Pengaturan" onclick="openTab('Pengaturan')">⚙️<span>Pengaturan</span></button>
     </div>
   </div>
@@ -205,7 +223,11 @@
       });
     }
 
-    const savedId = localStorage.getItem("demo_uid") || ("guest_" + Math.random().toString(36).slice(2, 8));
+    function sameId(a, b) {
+      return String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+    }
+
+    const savedId = (localStorage.getItem("demo_uid") || ("guest_" + Math.random().toString(36).slice(2, 8))).trim();
     localStorage.setItem("demo_uid", savedId);
 
     let me = JSON.parse(localStorage.getItem("demo_sosmed_me")) || {
@@ -217,12 +239,18 @@
     me.kontak = savedId;
 
     let activePeer = null;
-    let chatSub = null;
+    let inboxSub = null;
+    let unreadBySender = {};
+    let openComments = {};
 
     function getLocalPosts() { return JSON.parse(localStorage.getItem("demo_posts") || "[]"); }
     function setLocalPosts(v) { localStorage.setItem("demo_posts", JSON.stringify(v)); }
     function getLocalMsgs() { return JSON.parse(localStorage.getItem("demo_msgs") || "[]"); }
     function setLocalMsgs(v) { localStorage.setItem("demo_msgs", JSON.stringify(v)); }
+    function getLikesMap() { return JSON.parse(localStorage.getItem("sosmed_likes_v1") || "{}"); }
+    function setLikesMap(v) { localStorage.setItem("sosmed_likes_v1", JSON.stringify(v)); }
+    function getCommentsMap() { return JSON.parse(localStorage.getItem("sosmed_comments_v1") || "{}"); }
+    function setCommentsMap(v) { localStorage.setItem("sosmed_comments_v1", JSON.stringify(v)); }
 
     function setStatus(id, text, isErr = false) {
       const el = document.getElementById(id);
@@ -244,7 +272,7 @@
       if (tabName === "Beranda") loadFeed();
       if (tabName === "Chat") {
         document.getElementById("myChatId").textContent = me.kontak;
-        if (!activePeer) searchUsers();
+        refreshUnreadCounts().then(() => { if (!activePeer) searchUsers(); });
       }
       if (tabName === "Pengaturan") renderProfileUI();
     }
@@ -323,6 +351,7 @@
           setLocalPosts(list);
         }
 
+        if (me.nama !== "Tamu" || me.avatar_url) await syncUserToSupabase();
         document.getElementById("postForm").reset();
         document.getElementById("postAllowDownload").checked = true;
         togglePostModal(false);
@@ -339,9 +368,9 @@
       let posts = [];
       if (hasSupabase) {
         const { data } = await db.from("sosmed_posts").select("*").order("created_at", { ascending: false });
-        posts = (data || []).filter(p => !p.is_private || p.user_kontak === me.kontak);
+        posts = (data || []).filter(p => !p.is_private || sameId(p.user_kontak, me.kontak));
       } else {
-        posts = getLocalPosts().filter(p => !p.is_private || p.user_kontak === me.kontak);
+        posts = getLocalPosts().filter(p => !p.is_private || sameId(p.user_kontak, me.kontak));
       }
 
       if (!posts.length) {
@@ -349,13 +378,21 @@
         return;
       }
 
+      const likesMap = getLikesMap();
+      const commentsMap = getCommentsMap();
+
       box.innerHTML = posts.map(p => {
-        const isOwner = p.user_kontak === me.kontak;
+        const isOwner = sameId(p.user_kontak, me.kontak);
         const canDownload = isOwner || p.allow_download !== false;
         const protectAttr = canDownload ? "" : `class="post-media no-save" oncontextmenu="return false;" draggable="false" controlsList="nodownload"`;
         const mediaTag = p.media_type === "video"
           ? `<video ${canDownload ? 'class="post-media"' : protectAttr} src="${p.media_url}" controls playsinline></video>`
           : `<img ${canDownload ? 'class="post-media"' : protectAttr} src="${p.media_url}" loading="lazy" />`;
+
+        const likers = likesMap[p.id] || [];
+        const isLiked = likers.some(x => sameId(x, me.kontak));
+        const comments = commentsMap[p.id] || [];
+        const isOpen = !!openComments[p.id];
 
         return `
           <div class="post-card">
@@ -372,12 +409,60 @@
             ${mediaTag}
             <div class="post-body">${escapeHtml(p.caption || "")}</div>
             <div class="post-actions">
-              <div>${!canDownload ? `<span class="badge badge-nodl">🚫 Unduh dinonaktifkan</span>` : ""}</div>
+              <div class="action-left">
+                <button class="btn-act ${isLiked ? "liked" : ""}" onclick="toggleLike('${p.id}')">❤ ${likers.length}</button>
+                <button class="btn-act" onclick="toggleComments('${p.id}')">💬 ${comments.length}</button>
+                ${!canDownload ? `<span class="badge badge-nodl">🚫 Unduh dinonaktifkan</span>` : ""}
+              </div>
               ${canDownload ? `<button class="btn-dl" onclick="downloadMedia('${p.media_url}', 'post_${p.id}')">⬇ Unduh</button>` : ""}
+            </div>
+            <div class="comment-box ${isOpen ? "active" : ""}" id="cbox_${p.id}">
+              <div class="comment-list">
+                ${comments.length ? comments.map(c => `
+                  <div class="comment-item">
+                    <div><strong>${escapeHtml(c.nama)}</strong>: ${escapeHtml(c.teks)}</div>
+                    <div class="comment-meta">${new Date(c.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}</div>
+                  </div>
+                `).join("") : `<div class="comment-meta">Belum ada komentar.</div>`}
+              </div>
+              <form class="comment-form" onsubmit="addComment(event, '${p.id}')">
+                <input type="text" id="cinput_${p.id}" placeholder="Tulis komentar..." required />
+                <button class="btn-mini" type="submit">Kirim</button>
+              </form>
             </div>
           </div>
         `;
       }).join("");
+    }
+
+    function toggleLike(postId) {
+      const likesMap = getLikesMap();
+      const arr = likesMap[postId] || [];
+      const idx = arr.findIndex(x => sameId(x, me.kontak));
+      if (idx >= 0) arr.splice(idx, 1);
+      else arr.push(me.kontak);
+      likesMap[postId] = arr;
+      setLikesMap(likesMap);
+      loadFeed();
+    }
+
+    function toggleComments(postId) {
+      openComments[postId] = !openComments[postId];
+      loadFeed();
+    }
+
+    function addComment(e, postId) {
+      e.preventDefault();
+      const input = document.getElementById("cinput_" + postId);
+      const teks = (input?.value || "").trim();
+      if (!teks) return;
+      const commentsMap = getCommentsMap();
+      const arr = commentsMap[postId] || [];
+      arr.push({ nama: me.nama || me.kontak, kontak: me.kontak, teks, created_at: new Date().toISOString() });
+      commentsMap[postId] = arr;
+      setCommentsMap(commentsMap);
+      openComments[postId] = true;
+      loadFeed();
     }
 
     async function downloadMedia(url, filename) {
@@ -403,15 +488,19 @@
         resBox.innerHTML = `<p style="text-align:center;color:var(--muted);margin-top:20px;">ID tidak ditemukan.</p>`;
         return;
       }
-      resBox.innerHTML = users.map(u => `
-        <div class="user-item" onclick='openChatRoom(${JSON.stringify(u)})'>
-          <div class="avatar-sm">${escapeHtml((u.nama || u.kontak)[0].toUpperCase())}</div>
-          <div>
-            <div style="font-weight:700;">${escapeHtml(u.nama || u.kontak)}</div>
-            <div class="meta">${escapeHtml(u.kontak)}</div>
+      resBox.innerHTML = users.map(u => {
+        const unread = unreadBySender[u.kontak] || 0;
+        return `
+          <div class="user-item" onclick='openChatRoom(${JSON.stringify(u)})'>
+            <div class="avatar-sm">${escapeHtml((u.nama || u.kontak)[0].toUpperCase())}</div>
+            <div style="min-width:0;">
+              <div style="font-weight:700;">${escapeHtml(u.nama || u.kontak)}</div>
+              <div class="meta">${escapeHtml(u.kontak)}</div>
+            </div>
+            ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ""}
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     async function searchUsers() {
@@ -423,17 +512,73 @@
         return;
       }
 
-      let query = db.from("sosmed_users").select("id, kontak, nama, avatar_url");
-      if (q) query = query.ilike("kontak", `%${q}%`);
-      const { data, error } = await query;
+      const [uRes, mRes] = await Promise.all([
+        db.from("sosmed_users").select("id, kontak, nama, avatar_url"),
+        db.from("sosmed_messages").select("sender_kontak, receiver_kontak, created_at")
+      ]);
 
-      if (error) {
-        resBox.innerHTML = `<p style="text-align:center;color:#f87171;margin-top:20px;">Error cari ID: ${escapeHtml(error.message)}</p>`;
+      if (uRes.error) {
+        resBox.innerHTML = `<p style="text-align:center;color:#f87171;margin-top:20px;">Error cari ID: ${escapeHtml(uRes.error.message)}</p>`;
         return;
       }
 
-      const list = (data || []).filter(u => u.kontak !== me.kontak);
+      const chatPartners = new Set();
+      (mRes.data || []).forEach(m => {
+        if (sameId(m.sender_kontak, me.kontak) && m.receiver_kontak) chatPartners.add(m.receiver_kontak);
+        if (sameId(m.receiver_kontak, me.kontak) && m.sender_kontak) chatPartners.add(m.sender_kontak);
+      });
+
+      const list = (uRes.data || [])
+        .filter(u => !sameId(u.kontak, me.kontak))
+        .filter(u => {
+          const isPartner = Array.from(chatPartners).some(p => sameId(p, u.kontak));
+          if (q) return String(u.kontak || "").toLowerCase().includes(q) || String(u.nama || "").toLowerCase().includes(q);
+          return isPartner || (u.nama && u.nama !== "Tamu");
+        })
+        .sort((a, b) => {
+          const ua = unreadBySender[a.kontak] || 0;
+          const ub = unreadBySender[b.kontak] || 0;
+          if (ub !== ua) return ub - ua;
+          const pa = Array.from(chatPartners).some(p => sameId(p, a.kontak)) ? 1 : 0;
+          const pb = Array.from(chatPartners).some(p => sameId(p, b.kontak)) ? 1 : 0;
+          return pb - pa;
+        });
+
       renderUserList(list);
+    }
+
+    async function refreshUnreadCounts() {
+      if (!hasSupabase) return;
+      const { data, error } = await db
+        .from("sosmed_messages")
+        .select("sender_kontak, receiver_kontak, created_at");
+      if (error) return;
+
+      const seenMap = JSON.parse(localStorage.getItem("chat_seen_at") || "{}");
+      const counts = {};
+      (data || []).forEach(m => {
+        if (!sameId(m.receiver_kontak, me.kontak)) return;
+        const sender = String(m.sender_kontak || "").trim();
+        const seenAt = seenMap[sender] || "1970-01-01T00:00:00.000Z";
+        if (m.created_at > seenAt) counts[sender] = (counts[sender] || 0) + 1;
+      });
+      unreadBySender = counts;
+
+      const total = Object.values(counts).reduce((a, b) => a + b, 0);
+      const dot = document.getElementById("navChatDot");
+      if (dot) {
+        dot.textContent = total > 99 ? "99+" : String(total);
+        dot.style.display = total > 0 ? "flex" : "none";
+      }
+    }
+
+    function markPeerSeen(peerKontak) {
+      const key = String(peerKontak || "").trim();
+      const seenMap = JSON.parse(localStorage.getItem("chat_seen_at") || "{}");
+      seenMap[key] = new Date().toISOString();
+      localStorage.setItem("chat_seen_at", JSON.stringify(seenMap));
+      unreadBySender[key] = 0;
+      refreshUnreadCounts();
     }
 
     async function openChatRoom(peer) {
@@ -442,16 +587,16 @@
       document.getElementById("chatRoomView").classList.add("active");
       document.getElementById("peerName").textContent = peer.nama || peer.kontak;
       document.getElementById("peerKontak").textContent = peer.kontak;
+      markPeerSeen(peer.kontak);
       await loadChatMessages();
-      if (hasSupabase) subscribeChat();
     }
 
     function closeChatRoom() {
       activePeer = null;
-      if (chatSub && db) db.removeChannel(chatSub);
       document.getElementById("chatRoomView").classList.remove("active");
       document.getElementById("chatSearchView").style.display = "block";
       document.getElementById("chatFileNote").textContent = "";
+      searchUsers();
     }
 
     function updateChatFileNote() {
@@ -466,13 +611,13 @@
       if (hasSupabase) {
         const { data } = await db.from("sosmed_messages").select("*").order("created_at", { ascending: true });
         msgs = (data || []).filter(m =>
-          (m.sender_kontak === me.kontak && m.receiver_kontak === activePeer.kontak) ||
-          (m.sender_kontak === activePeer.kontak && m.receiver_kontak === me.kontak)
+          (sameId(m.sender_kontak, me.kontak) && sameId(m.receiver_kontak, activePeer.kontak)) ||
+          (sameId(m.sender_kontak, activePeer.kontak) && sameId(m.receiver_kontak, me.kontak))
         );
       } else {
         msgs = getLocalMsgs().filter(m =>
-          (m.sender_kontak === me.kontak && m.receiver_kontak === activePeer.kontak) ||
-          (m.sender_kontak === activePeer.kontak && m.receiver_kontak === me.kontak)
+          (sameId(m.sender_kontak, me.kontak) && sameId(m.receiver_kontak, activePeer.kontak)) ||
+          (sameId(m.sender_kontak, activePeer.kontak) && sameId(m.receiver_kontak, me.kontak))
         );
       }
       msgs.forEach(renderBubble);
@@ -481,7 +626,8 @@
 
     function renderBubble(m) {
       const box = document.getElementById("chatMsgs");
-      const isMe = m.sender_kontak === me.kontak;
+      if (!box) return;
+      const isMe = sameId(m.sender_kontak, me.kontak);
       const div = document.createElement("div");
       div.className = "bubble " + (isMe ? "me" : "other");
       const jam = new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
@@ -491,14 +637,25 @@
       box.appendChild(div);
     }
 
-    function subscribeChat() {
-      if (chatSub) db.removeChannel(chatSub);
-      chatSub = db.channel("room_" + me.kontak)
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "sosmed_messages" }, ({ new: m }) => {
-          if (!activePeer) return;
-          const match = (m.sender_kontak === me.kontak && m.receiver_kontak === activePeer.kontak) ||
-                        (m.sender_kontak === activePeer.kontak && m.receiver_kontak === me.kontak);
-          if (match) { renderBubble(m); const box = document.getElementById("chatMsgs"); box.scrollTop = box.scrollHeight; }
+    function subscribeInbox() {
+      if (!hasSupabase) return;
+      if (inboxSub) db.removeChannel(inboxSub);
+      inboxSub = db.channel("inbox_all_" + me.kontak)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "sosmed_messages" }, async ({ new: m }) => {
+          if (!m) return;
+          const forMe = sameId(m.receiver_kontak, me.kontak);
+          const inActiveRoom = activePeer && (
+            (sameId(m.sender_kontak, me.kontak) && sameId(m.receiver_kontak, activePeer.kontak)) ||
+            (sameId(m.sender_kontak, activePeer.kontak) && sameId(m.receiver_kontak, me.kontak))
+          );
+
+          if (inActiveRoom) {
+            await loadChatMessages();
+            if (forMe) markPeerSeen(m.sender_kontak);
+          } else if (forMe) {
+            await refreshUnreadCounts();
+            if (document.getElementById("tabChat").classList.contains("active") && !activePeer) searchUsers();
+          }
         }).subscribe();
     }
 
@@ -536,14 +693,14 @@
       document.getElementById("chatFileNote").textContent = "";
 
       if (hasSupabase) {
-        await db.from("sosmed_messages").insert([msg]);
+        const { error } = await db.from("sosmed_messages").insert([msg]);
+        if (error) { alert("Gagal kirim pesan: " + error.message); btn.disabled = false; return; }
+        await loadChatMessages();
       } else {
         const list = getLocalMsgs();
         list.push(msg);
         setLocalMsgs(list);
         renderBubble(msg);
-        const box = document.getElementById("chatMsgs");
-        box.scrollTop = box.scrollHeight;
       }
       btn.disabled = false;
     });
@@ -583,7 +740,9 @@
       return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
 
-    syncUserToSupabase();
+    document.getElementById("myChatId").textContent = me.kontak;
+    refreshUnreadCounts();
+    subscribeInbox();
     loadFeed();
   </script>
 </body>
